@@ -58,4 +58,3 @@ async function run(b,engine,w){
   assert.deepEqual(issues,[]);
   assert.equal(failures.length,0);
 })().catch(err=>{process.exitCode=1;console.error(clean(err.stack))}).finally(()=>out('qr',{failures}));
-

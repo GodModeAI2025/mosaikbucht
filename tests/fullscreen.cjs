@@ -50,4 +50,3 @@ async function run(b,engine){
   }
   assert.deepEqual(issues,[]);
 })().catch(err=>{process.exitCode=1;console.error(clean(err.stack))}).finally(()=>out('fullscreen'));
-
