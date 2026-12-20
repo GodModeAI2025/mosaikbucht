@@ -177,7 +177,7 @@ function sharing(){
   const qr=MatrixLib.qrcode(0,'M');
   qr.addData(url);qr.make();
   return `<div class="share">
-    <div class="qr" aria-hidden="true">${qr.createSvgTag({cellSize:6,margin:24,scalable:true})}</div>
+    <div class="qr" style="--qr:${(qr.getModuleCount()+8)*4}px" aria-hidden="true">${qr.createSvgTag({cellSize:6,margin:24,scalable:true})}</div>
     <div class="share-details">
       <label class="field"><span>${room.r.relay?'Relay-Code':'Raumcode'}</span><input id="room-code" class="code" readonly value="${code}" spellcheck="false"></label>
       ${button('copyCode',icon('copy',18)+'Code kopieren','text-action')}
@@ -204,12 +204,14 @@ function lobby(){
   swap('lobby',`<section class="lobby ${host?'':'join-lobby'}">
       <p class="eyebrow">${room.r.relay?'Relay':'Direktverbindung'}</p>
       <h1 tabindex="-1" data-topic>${host?'Dein Spieltisch':'Du bist dabei'}</h1>
+      ${host?button('jump',icon('people',19)+'Zu den Plätzen · '+(n-gaps.length)+' von 4 da'+icon('chevron',16),'text-action see-seats','data-index="seats"'):''}
       <div class="lobby-grid">
-        ${host?`<section class="glass-box"><h2>Einladung</h2>${sharing()}<p class="hint">Teile den Code oder zeige den QR-Code. Lass diesen Tab während der Partie geöffnet.</p>${alternateRoute()}</section>`:''}
+        ${host?`<section class="glass-box"><h2>Einladung</h2>${sharing()}<p class="hint">Teile den Code oder zeige den QR-Code. Lass diesen Tab während der Partie geöffnet.</p></section>`:''}
         <section class="glass-box">
-          <h2>Plätze <span class="hint">${n} von 4</span></h2>
+          <h2 tabindex="-1" id="seats-title">Plätze <span class="hint">${n} von 4</span></h2>
           ${roster()}<p class="hint" role="status">${esc(line)}</p>
           ${host?button('start','Partie starten '+icon('go'),'primary',disable(ready?'':line)):button('leave','Tisch verlassen','secondary')}
+          ${host?alternateRoute():''}
         </section>
       </div>
     </section>`);

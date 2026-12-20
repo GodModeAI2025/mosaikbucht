@@ -56,7 +56,7 @@ function isTurn(){
 }
 function largeTable(){return (edit?.rows||view.state.table).length>=3&&!view.state.win}
 function jumpTo(key){
-  const node=$({rack:'.rack',market:'.market',table:'.playmat'}[key]);
+  const node=$({rack:'.rack',market:'.market',table:'.playmat',seats:'#seats-title'}[key]);
   if(!node||sheet.open)return;
   focusPart(node);
   const target=key==='market'?$('.turnline'):node;

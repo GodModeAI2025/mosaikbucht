@@ -145,6 +145,16 @@ async function main(){
     await checkView(pg,'Gast '+i);
   }
   if(extended&&count===4)await fifth(invitation);
+  if(await host.locator('.see-seats').isVisible()){
+    assert.ok((await host.locator('.see-seats').innerText()).includes(count+' von 4 da'));
+    await click(host,'jump','[data-index="seats"]');
+    assert.ok(await host.evaluate(()=>{
+      const el=document.querySelector('#seats-title'),r=el.getBoundingClientRect();
+      return el===document.activeElement&&r.top>=0&&r.bottom<innerHeight;
+    }));
+    report('Platzliste fokussiert',{count});
+  }
+  await checkView(host,'Gastgeber mit Gästen');
   step('Partie starten');
   await click(host,'start');await verify(1,0);
   assert.equal(await host.evaluate(()=>view.players.filter(p=>p.bot).length),4-count);

@@ -5,8 +5,8 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "test": "node tools/build.mjs --check && node tests/logic.cjs",
-    "test:browser": "node tests/interaction.cjs && node tests/utilities.cjs && node tests/gestures.cjs && node tests/solo.cjs && node tests/storage.cjs && node tests/multiplayer.cjs",
-    "test:layout": "node tests/layout.cjs && node tests/quality.cjs && node tests/contrast.cjs",
+    "test:browser": "node tests/interaction.cjs && node tests/utilities.cjs && node tests/fullscreen.cjs && node tests/gestures.cjs && node tests/solo.cjs && node tests/storage.cjs && node tests/multiplayer.cjs",
+    "test:layout": "node tests/layout.cjs && node tests/quality.cjs && node tests/contrast.cjs && node tests/qr.cjs",
     "test:webmcp": "node tests/webmcp.cjs"
   },
   "devDependencies": {

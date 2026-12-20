@@ -300,6 +300,10 @@ body[data-screen="playing"] main{align-items:stretch}
 /* Online table and private transition */
 .lobby{margin-inline:auto;width:min(53rem,100% - 2.25rem);padding:2rem 0 2.3rem}
 .lobby h1,.lobby .eyebrow{text-align:center}
+.lobby h1{line-height:1.26}
+#seats-title{scroll-margin-block-start:1rem}
+.see-seats{display:none}
+.see-seats .icon:last-child{transform:rotate(90deg)}
 .eyebrow{font-weight:620;letter-spacing:.045em;font-size:.86rem;color:var(--water);margin-bottom:.55rem}
 .lobby-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.04rem;width:100%;margin-top:2rem}
 .glass-box{border-radius:1.6rem;display:flex;flex-direction:column;gap:1.3rem;padding:1.54rem}
@@ -312,12 +316,14 @@ body[data-screen="playing"] main{align-items:stretch}
 .seating li>b{font-weight:620;flex-shrink:0}
 .seating .secondary{font-size:.875rem;min-height:44px;padding:.56rem .72rem}
 .seating .icon,.probe.good .icon{color:var(--water)}
-.share{display:grid;align-items:center;gap:.92rem;grid-template-columns:7.8rem minmax(0,1fr)}
-.qr{padding:.12rem;background:white;border-radius:.72rem;max-width:100%;margin:auto;width:100%}
-.qr svg{width:100%;height:auto;max-height:14rem}
-.share-details{width:100%;min-width:0}
-.share-details .text-action{font-size:.87rem;gap:.25rem;padding:0}
-.share .linkbox,.share-link,.share>small{grid-column:1/-1}
+.lobby-grid>.glass-box{align-self:start;min-width:0}
+.share{display:grid;gap:.76rem;grid-template-columns:minmax(0,1fr)}
+/* Four screen pixels per module, including a four-module white border. */
+.qr{background:white;border-radius:.65rem;max-width:100%;margin:auto;width:var(--qr)}
+.qr svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+.share-details{display:flex;flex-wrap:wrap;align-items:end;gap:.38rem .7rem;min-width:0}
+.share-details .field{flex:1 1 13rem}
+.share-details .text-action{font-size:.9rem;gap:.35rem;min-height:46px;padding:0;margin-inline:auto}
 .linkbox input{font-size:.92rem}
 .share .code{font:630 .98rem ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;padding:.48rem .6rem}
 .join-lobby{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.18rem;max-width:33rem}
@@ -482,6 +488,8 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
   .nav-link{padding-inline:.85rem}
   .lobby-grid{grid-template-columns:minmax(0,1fr)}
   .lobby{max-width:29.5rem}
+  .see-seats{display:flex;margin:.46rem auto 0}
+  .lobby .see-seats+.lobby-grid{margin-top:.65rem}
   .turnline button.secondary,.turnline button.primary{font-size:.9rem;max-width:39%;padding:.55rem .77rem}
   .duo{gap:.75rem}
   .duo>div{padding:.84rem .68rem}
@@ -575,7 +583,6 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
   .glass-box{padding:1.08rem;gap:.97rem;border-radius:1.25rem}
   .lobby{width:calc(100% - 1.42rem);padding-top:1.45rem}
   .lobby-grid{margin-top:1.4rem}
-  .share{grid-template-columns:minmax(0,35%) minmax(0,1fr);gap:.83rem}
   .seating li{gap:.58rem}
   .stack{gap:.87rem}
   .option-list{margin:0}
@@ -2578,7 +2585,10 @@ actions.full=async()=>{
   }catch{notify('Vollbild ist in diesem Fenster nicht verfügbar.')}
 };
 document.addEventListener('fullscreenchange',()=>{
-  if(modal==='more'){options();focusPart($('[data-do="full"]',sheet))}
+  // A delayed event may arrive between keydown and keyup on the next press.
+  // Keep the focused button mounted and leave the user's scroll position alone.
+  const label=modal==='more'&&$('[data-do="full"] > span',sheet);
+  if(label)label.textContent=document.fullscreenElement?'Vollbild beenden':'Vollbild';
 });
 
 // Start, private invitations, re-entry and the table before the first move.
@@ -2760,7 +2770,7 @@ function sharing(){
   const qr=MatrixLib.qrcode(0,'M');
   qr.addData(url);qr.make();
   return `<div class="share">
-    <div class="qr" aria-hidden="true">${qr.createSvgTag({cellSize:6,margin:24,scalable:true})}</div>
+    <div class="qr" style="--qr:${(qr.getModuleCount()+8)*4}px" aria-hidden="true">${qr.createSvgTag({cellSize:6,margin:24,scalable:true})}</div>
     <div class="share-details">
       <label class="field"><span>${room.r.relay?'Relay-Code':'Raumcode'}</span><input id="room-code" class="code" readonly value="${code}" spellcheck="false"></label>
       ${button('copyCode',icon('copy',18)+'Code kopieren','text-action')}
@@ -2787,12 +2797,14 @@ function lobby(){
   swap('lobby',`<section class="lobby ${host?'':'join-lobby'}">
       <p class="eyebrow">${room.r.relay?'Relay':'Direktverbindung'}</p>
       <h1 tabindex="-1" data-topic>${host?'Dein Spieltisch':'Du bist dabei'}</h1>
+      ${host?button('jump',icon('people',19)+'Zu den Plätzen · '+(n-gaps.length)+' von 4 da'+icon('chevron',16),'text-action see-seats','data-index="seats"'):''}
       <div class="lobby-grid">
-        ${host?`<section class="glass-box"><h2>Einladung</h2>${sharing()}<p class="hint">Teile den Code oder zeige den QR-Code. Lass diesen Tab während der Partie geöffnet.</p>${alternateRoute()}</section>`:''}
+        ${host?`<section class="glass-box"><h2>Einladung</h2>${sharing()}<p class="hint">Teile den Code oder zeige den QR-Code. Lass diesen Tab während der Partie geöffnet.</p></section>`:''}
         <section class="glass-box">
-          <h2>Plätze <span class="hint">${n} von 4</span></h2>
+          <h2 tabindex="-1" id="seats-title">Plätze <span class="hint">${n} von 4</span></h2>
           ${roster()}<p class="hint" role="status">${esc(line)}</p>
           ${host?button('start','Partie starten '+icon('go'),'primary',disable(ready?'':line)):button('leave','Tisch verlassen','secondary')}
+          ${host?alternateRoute():''}
         </section>
       </div>
     </section>`);
@@ -2904,7 +2916,7 @@ function isTurn(){
 }
 function largeTable(){return (edit?.rows||view.state.table).length>=3&&!view.state.win}
 function jumpTo(key){
-  const node=$({rack:'.rack',market:'.market',table:'.playmat'}[key]);
+  const node=$({rack:'.rack',market:'.market',table:'.playmat',seats:'#seats-title'}[key]);
   if(!node||sheet.open)return;
   focusPart(node);
   const target=key==='market'?$('.turnline'):node;

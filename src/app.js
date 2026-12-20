@@ -182,5 +182,8 @@ actions.full=async()=>{
   }catch{notify('Vollbild ist in diesem Fenster nicht verfügbar.')}
 };
 document.addEventListener('fullscreenchange',()=>{
-  if(modal==='more'){options();focusPart($('[data-do="full"]',sheet))}
+  // A delayed event may arrive between keydown and keyup on the next press.
+  // Keep the focused button mounted and leave the user's scroll position alone.
+  const label=modal==='more'&&$('[data-do="full"] > span',sheet);
+  if(label)label.textContent=document.fullscreenElement?'Vollbild beenden':'Vollbild';
 });
