@@ -1,4 +1,5 @@
 'use strict';
+const {prepare,rotation}=require('./rotation.cjs');
 const {pathToFileURL}=require('node:url');
 const {fs,path,assert,proof,launch,params,open,click,a,ready,snap,report,controls,issues,clean,out}=require('./base.cjs');
 const engines=(process.env.ENGINES||'chromium,webkit').split(',');
@@ -128,8 +129,19 @@ async function fileCopy(b,pg,label){
     assert.equal(await copy.locator(a('resume')).count(),0);
     await click(copy,'solo');await ready(copy,'.rack');
     assert.ok(await copy.evaluate(()=>view.state.hand.length===10&&view.players.filter(p=>p.bot).length===3));
-    await click(copy,'drawMarket');await copy.waitForFunction(()=>isTurn()&&view.state.steps===4,null,{timeout:16000});
-    report('Offline-Download ohne persönliche Daten',{label,bytes:fs.statSync(dest).size,steps:4});
+    const first=await copy.evaluate(()=>view.state.market[0]);
+    await click(copy,'drawMarket');
+    const end=await rotation(copy);
+    assert.equal(end.log[0][2],'market');
+    assert.ok(await copy.evaluate(id=>view.state.hand.includes(id)&&view.state.log[0].tile===id,first));
+    report('Offline-Download ohne persönliche Daten',{label,bytes:fs.statSync(dest).size,steps:end.steps,early:!!end.win});
+    // Exercise the alternate outcome explicitly in the actual offline download.
+    await copy.reload();await ready(copy,a('solo'));await prepare(copy,170);
+    await click(copy,'solo');await ready(copy,'.rack');await click(copy,'drawMarket');
+    const win=await rotation(copy);
+    assert.equal(win.steps,3);assert.equal(win.win.why,'Hand geleert');
+    assert.deepEqual(win.win.seats,[2]);assert.equal(win.sizes[2],0);
+    report('Reguläres Ende vor dem zweiten eigenen Zug',{label,steps:win.steps,winner:win.win.seats[0]+1});
   }finally{await ctx.close();fs.rmSync(dest,{force:true})}
 }
 async function run(){

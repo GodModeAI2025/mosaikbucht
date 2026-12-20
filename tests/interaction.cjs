@@ -1,4 +1,5 @@
 'use strict';
+const {rotation}=require('./rotation.cjs');
 // A known draw is used solely for placement exercises. The UI, storage and
 // turn pipeline are the release build. Whole games use unmodified randomness.
 const {assert,fs,path,url,proof,launch,params,open,click,a,ready,snap,viewport,report,controls,issues,clean,out}=require('./base.cjs');
@@ -209,9 +210,9 @@ async function couch(pg,label,touch){
       }
       await click(pg,'drawBag');await ready(pg,'.handover');
     }
-    await pg.waitForFunction(()=>view.state.steps===4&&view.state.turn===0&&room.privacy,null,{timeout:15000});
-    assert.ok(await pg.evaluate(()=>Bay.valid(room.table.state)));
-    report('Abgedeckte Übergaben',{label,people:n,computers:4-n,hands:n,turns:4});
+    const end=await rotation(pg);
+    assert.ok(end.log.slice(0,n).every(m=>m[2]==='bag')&&end.steps>=n);
+    report('Abgedeckte Übergaben',{label,people:n,computers:4-n,hands:n,turns:end.steps});
     await ending(pg);
   }
   await click(pg,'shelf');
