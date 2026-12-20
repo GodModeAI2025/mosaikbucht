@@ -41,7 +41,8 @@ actions.example=()=>copyText($('#question').value,$('#question'));
 actions.webmcp=mcpInfo;
 function storageText(){
   const s=$('#saveStatus');
-  if(s)s.textContent=storedText[room.saveStatus]||'Speichere …';
+  if(s)s.textContent=room?storedText[room.saveStatus]||'Speichere …':
+    saves.length===0?'Noch keine gespeicherte Partie.':saves.length===1?'Eine gespeicherte Partie.':saves.length+' gespeicherte Partien.';
 }
 actions.storage=()=>{
   showModal('storage','Spielstände',`<div class="stack"><strong id="saveStatus"></strong>
@@ -49,7 +50,7 @@ actions.storage=()=>{
     <p>Der Host speichert alle Hände, den Beutel und die Plätze. Ein Gast speichert die eigene Platzkennung und den offenen Entwurf. Nach dem Wiederverbinden holt der Gast den aktuellen Stand vom Host.</p>
     <p>Wähle im Menü <strong>Partien</strong>, um einen Stand erneut zu öffnen oder zu löschen. Die andere Person braucht denselben Browser und dieselbe Spieladresse wie beim ersten Mal. Bei Relay-Räumen teilt der Host nach dem Neustart einen neuen Link.</p>
     <p>Im privaten Fenster, nach dem Löschen von Website-Daten und bei einem Geräteausfall kann der Stand verloren gehen. Dritte mit Zugang zu deinem Browserprofil können gespeicherte Stände sehen.</p></div>`);
-  if(room)storageText();
+  storageText();
 };
 async function checkBrowser(){
   const basic=!!(globalThis.crypto?.getRandomValues&&window.structuredClone&&window.HTMLDialogElement&&window.TextEncoder);

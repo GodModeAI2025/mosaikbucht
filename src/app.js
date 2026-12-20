@@ -150,7 +150,7 @@ async function enter(r,turn=[],resume=false) {
     const error=await active.open(turn,resume);
     if(error){room=null;notify(error,true);return}
     closeModal(false);saveEpoch++;
-    if(invited)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+    if(location.hash.includes('raum='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
     focusPart($('[data-topic]',stage)||stage);
   }catch{
     cleanup();await welcome();notify('Dieser Tisch konnte nicht geöffnet werden. Prüfe deinen Browserspeicher.',true);
@@ -172,4 +172,15 @@ actions.confirm=()=>{const fn=confirmAction;closeModal();return fn?.()};
 actions.sound=()=>{Effects.toggleSound();updateBar();focusPart($('[data-do="sound"]',head));notify(Effects.sound?'Ton eingeschaltet':'Ton ausgeschaltet')};
 actions.motion=()=>{Effects.toggleMotion();updateBar();focusPart($('[data-do="motion"]',head))};
 actions.offline=()=>{download('Mosaikbucht.html',cleanDocument,'text/html;charset=utf-8');notify('Die Spieldatei enthält keine gespeicherten Partien.')};
-actions.full=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();if(modal==='more')options()}catch{notify('Vollbild ist in diesem Fenster nicht verfügbar.')}};
+actions.full=async()=>{
+  // The new fullscreen layer can cover an existing modal in WebKit. Close it
+  // synchronously, while the originating button still supplies user activation.
+  closeModal();
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{notify('Vollbild ist in diesem Fenster nicht verfügbar.')}
+};
+document.addEventListener('fullscreenchange',()=>{
+  if(modal==='more'){options();focusPart($('[data-do="full"]',sheet))}
+});

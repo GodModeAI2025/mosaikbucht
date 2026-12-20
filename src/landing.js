@@ -164,6 +164,12 @@ function roster(){
       ${room.host&&p&&!p.online?button('replace',view.state?'Ersetzen':'Freigeben','secondary',`data-index="${i}" aria-label="Platz von ${esc(p.name)} ${view.state?'durch Computer ersetzen':'freigeben'}"`):p?.online?icon('tick'):''}</li>`;
   }).join('')}</ol>`;
 }
+function alternateRoute(){
+  const relay=!room.r.relay;
+  if(!available(relay))return '';
+  const text=relay?'Kommt ein Gast nicht an? Ein Relay verbindet euch auch in vielen eingeschränkten Netzen.':'Wenn der Relay-Dienst nicht erreichbar ist, könnt ihr eine direkte Verbindung versuchen.';
+  return `<div class="fallback"><p class="hint">${text}</p>${button('switchMode',relay?'Auf Relay wechseln':'Auf Direktverbindung wechseln','text-action')}</div>`;
+}
 function sharing(){
   if(!room.invite)return `<div class="waiting"><strong data-status role="status">${esc(room.info||'Raum wird geöffnet …')}</strong>
     ${button('retry','Erneut versuchen','secondary')}</div>`;
@@ -187,6 +193,7 @@ function lobby(){
       <span class="crest">${icon('boat',42)}</span>
       <h1 tabindex="-1" data-topic>${room.ready?'Willkommen':room.linkError?'Platz nicht verfügbar':'Zum Tisch'}</h1>
       <p data-status role="status">${esc(room.info||'Verbindung wird aufgebaut …')}</p>
+      ${room.r.relay?'<p class="hint">Nach einem Neustart braucht ihr den neuen Link vom Host.</p>':'<p class="hint">Bleibt der Tisch unerreichbar? Bitte den Host, auf Relay zu wechseln. Öffne anschließend den neuen Link.</p>'}
       <div class="join-buttons">${button('retry','Erneut versuchen','primary')}${button('newCode','Anderen Code eingeben','secondary')}${button('exit','Zum Menü','text-action')}</div></section>`);
     return;
   }
@@ -198,7 +205,7 @@ function lobby(){
       <p class="eyebrow">${room.r.relay?'Relay':'Direktverbindung'}</p>
       <h1 tabindex="-1" data-topic>${host?'Dein Spieltisch':'Du bist dabei'}</h1>
       <div class="lobby-grid">
-        ${host?`<section class="glass-box"><h2>Einladung</h2>${sharing()}<p class="hint">Teile den Code oder zeige den QR-Code. Lass diesen Tab während der Partie geöffnet.</p></section>`:''}
+        ${host?`<section class="glass-box"><h2>Einladung</h2>${sharing()}<p class="hint">Teile den Code oder zeige den QR-Code. Lass diesen Tab während der Partie geöffnet.</p>${alternateRoute()}</section>`:''}
         <section class="glass-box">
           <h2>Plätze <span class="hint">${n} von 4</span></h2>
           ${roster()}<p class="hint" role="status">${esc(line)}</p>
@@ -212,12 +219,31 @@ function connectionSheet(){
   showModal('room','Plätze und Verbindung',`<div class="stack">
     <p>${room.r.relay?'Relay über n0':'WebRTC-Direktverbindung'} · ${room.host?'Du bist Host.':'Du sitzt an Platz '+(view.seat+1)+'.'}</p>
     ${roster()}
-    ${room.host?`<p>Wenn jemand die Verbindung verliert, bleibt die Partie stehen. Zum Zurückkehren wird der gespeicherte Platz im selben Browser benötigt.</p>${sharing()}`:
-        `<p data-status>${esc(room.info)}</p>${room.connecting?button('retry','Erneut versuchen','secondary'):''}`}
+    ${room.host?`<p>Wenn jemand die Verbindung verliert, bleibt die Partie stehen. Zum Zurückkehren wird der gespeicherte Platz im selben Browser benötigt.</p>${sharing()}${room.paused?alternateRoute():''}`:
+        `<p data-status>${esc(room.info)}</p>${room.connecting?button('retry','Erneut versuchen','secondary')+button('newCode','Neuen Link verwenden','text-action'):''}`}
     ${warningNet}</div>`);
 }
 actions.room=connectionSheet;
-actions.newCode=async()=>{const old=room.r.code;cleanup();await welcome();connectSheet(false,old)};
+actions.newCode=async()=>{
+  const {code,id}=room.r;
+  const resume=!!view;
+  cleanup();await welcome();
+  connectSheet(false,resume?'':code,resume?id:null);
+};
+actions.switchMode=()=>{
+  if(!room?.host||room.table.state&&!room.paused)return;
+  const target=!room.r.relay;
+  const transport=target?'das europäische Relay von n0':'PeerJS und den STUN-Dienst von Google';
+  const keep=room.table.players.length>1?' Bereits verbundene Gäste werden getrennt und können ihren gespeicherten Platz mit dem neuen Link wieder öffnen.':'';
+  confirmBox(target?'Über Relay verbinden?':'Direkt verbinden?',
+    'Der Tisch verwendet dann '+transport+'. Teile den neuen Einladungslink mit allen Gästen.'+keep,
+    target?'Auf Relay wechseln':'Direkt verbinden',()=>{
+      if(!room?.host||room.table.state&&!room.paused)return notify('Alle sind inzwischen wieder da.');
+      room.r.relay=target;room.r.code=room.key;
+      room.persist();room.connect([]);
+      if(room.table.state)connectionSheet();
+    });
+};
 actions.copyInvite=()=>copyText($('#room-link').value,$('#room-link'));
 actions.copyCode=()=>copyText($('#room-code').value,$('#room-code'));
 actions.start=()=>{

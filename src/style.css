@@ -615,3 +615,6 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
   .chosen,.scoreline .active{outline:3px solid Highlight}
   #landscape{opacity:.5}
 }
+.fallback{border-top:1px solid var(--edge);padding-top:1rem}
+.fallback button{margin-inline-start:-.85rem}
+
