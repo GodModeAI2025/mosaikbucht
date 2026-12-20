@@ -28,6 +28,14 @@ Stand vom 21. Dezember 2026 für [die getesteten Quellen](https://github.com/God
 - **Offline-Datei.** Sechs echte Downloads aus Partien mit einem privaten Testnamen wurden in frischen, netzlosen Profilen geöffnet. Weder der Name noch die gespeicherte Kennung waren eingebettet. Nach einem eigenen Zug spielten die drei Computer weiter.
 - **WebMCP.** Chromium 161 und Chrome 159 lieferten über ihre experimentell aktivierte Browser-API je fünf Aufrufe von `get_game_status`. Die Antworten enthielten nur die sechs vorgesehenen öffentlichen Angaben. Kein Test ersetzte die Schnittstelle durch ein simuliertes Objekt. Ein externer KI-Dienst war nicht beteiligt.
 
+## Nachtrag zur veröffentlichten Seite
+
+Im ersten öffentlichen Probelauf lief eine Wartezeit von 16 Sekunden bei einer Offline-Kopie in einem WebKit-Profil mit 390 Pixeln Breite ab. Die Prüfung erwartete zwingend einen zweiten eigenen Zug. Der damalige Lauf erfasste den Endstand der Kopie nicht. Die konkrete Ursache des Zeitüberschritts bleibt offen. Der unveränderte Folgelauf und zwölf zusätzlich protokollierte Offline-Starts in diesem Profil bestätigten jeweils die Bedienung und vier gültige Züge. Die zwölf Durchläufe brauchten vom Beginn der Bedienung bis zur Rückkehr des eigenen Zuges zwischen 3,57 und 3,62 Sekunden.
+
+Fünf der 1.000 simulierten Partien endeten regulär innerhalb der ersten vier Züge. In einer zufällig ausgeteilten Partie von der veröffentlichten Seite gewann Platz 4 ebenfalls im vierten Zug. Der [ergänzte Test](https://github.com/GodModeAI2025/mosaikbucht/tree/c4d84fc498759d47c84b1129b5d001a6176e6c88/tests) kontrolliert den nächsten eigenen Zug oder den vorzeitigen Sieg samt Gewinner, Hand, Zugfolge und Anzeige. Ein zusätzlicher, fester Anfangsbestand in der heruntergeladenen Datei führt gezielt zum Sieg von Platz 3 im dritten Zug. Für die Verbindungsproben mit Platzwechsel und Computerbesetzung wird eine fortsetzbare Partie vorbereitet. Die normale Austeilung in der Spielseite bleibt unverändert.
+
+Der neue Test protokolliert auch bei einem erneuten Ablauf der Wartezeit den erreichten Spielzustand. Seine Zeitgrenze berücksichtigt drei mögliche Rückfälle auf die Ersatzberechnung, wenn ein Worker nicht rechtzeitig antwortet.
+
 ## Nachvollziehen
 
 Node.js, npm und Playwright werden nur für die Nachprüfung gebraucht. Die Testdateien liegen unter [tests](../tests/). Die Browserläufe schreiben standardmäßig in `test-results/`. Über `PROOF` lässt sich für jeden Lauf ein eigenes Verzeichnis angeben.

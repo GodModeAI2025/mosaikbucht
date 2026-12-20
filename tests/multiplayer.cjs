@@ -1,4 +1,5 @@
 'use strict';
+const {prepare,rotation}=require('./rotation.cjs');
 // Four real browser sessions, not four tabs sharing storage. Only the local
 // signalling directory is simulated in local mode, all data uses real WebRTC.
 const {assert,url,launch,params,open,click,a,ready,viewport,report,controls,issues,clean,out}=require('./base.cjs');
@@ -156,6 +157,8 @@ async function main(){
   }
   await checkView(host,'Gastgeber mit Gästen');
   step('Partie starten');
+  // Recovery and migration need an ongoing match after the opening round.
+  if((extended||process.env.MIGRATE)&&count<4)await prepare(host,137);
   await click(host,'start');await verify(1,0);
   assert.equal(await host.evaluate(()=>view.players.filter(p=>p.bot).length),4-count);
   for(const [i,p] of players.entries()){
@@ -172,7 +175,9 @@ async function main(){
     const pg=players[i],market=i%2===0;
     const picked=await host.evaluate(m=>m?room.table.state.market[1]:room.table.state.pool.at(-1),market);
     if(market)await click(pg,'drawMarket','[data-id="'+picked+'"]');else await click(pg,'drawBag');
-    await verify(1,i===count-1?4:i+1);
+    const end=i===count-1?await rotation(host):null;
+    if(end&&(extended||process.env.MIGRATE))assert.ok(!end.win);
+    await verify(1,end?end.steps:i+1);
     assert.ok(await pg.evaluate(n=>view.state.hand.includes(n),picked));
   }
   if(process.env.MIGRATE)await migrate(invitation);
@@ -305,9 +310,11 @@ async function recover(invitation){
   await all(i=>view.players[i].bot&&!room.paused,seat);assert.deepEqual(await snapshot(h),old);
   await verify(1,4);step('Computer übernimmt exakt die alte Hand');
   for(let i=0;i<players.length;i++){
-    await click(players[i],'drawBag');await verify(1,i===players.length-1?8:5+i);
+    await click(players[i],'drawBag');
+    const end=i===players.length-1?await rotation(h,8):null;
+    await verify(1,end?end.steps:5+i);
   }
-  step('Nach Ersatz alle vier Züge angekommen');
+  step('Nach Ersatz bis zum nächsten Zug der Leitung oder zum Spielende');
 }
 async function allExcept(i,f){await Promise.all(players.map((pg,k)=>k===i?null:until(pg,f)))}
 async function switchLobby(h,prev){

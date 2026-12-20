@@ -1,4 +1,5 @@
 'use strict';
+const {rotation}=require('./rotation.cjs');
 // A whole game with the published deck in addition to the deterministic draw.
 const {assert,launch,params,open,click,a,ready,viewport,snap,report,issues,clean,out}=require('./base.cjs');
 const engines=(process.env.ENGINES||'chromium,webkit').split(',');
@@ -27,7 +28,7 @@ async function run(){
               await click(pg,'history');assert.equal(await pg.locator('.journal li').count(),Math.min(160,data.step));
               await click(pg,'close');await click(pg,'score');
               await click(pg,'rematch');
-              await pg.waitForFunction(()=>view.state.game===2&&view.state.steps>=3&&view.state.turn===0,null,{timeout:22000});
+              await rotation(pg,3,2);
               assert.ok(await pg.evaluate(()=>view.state.start===1&&Bay.valid(room.table.state)));
               report('Ganze Partie',{label,moves,steps:data.step,reason:data.win.why,rank:data.win.seats,biggest,noWorkers:!!process.env.WITHOUT_WORKERS});
               console.log(label,data.step,data.win.why,'revanche OK');
