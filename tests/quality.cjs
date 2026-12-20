@@ -40,6 +40,11 @@ async function run(){
             await ready(pg,'#sheet[open]');
             if(k==='check')await pg.waitForFunction(()=>!document.getElementById('storageProbe'));
             await look(k);
+            if(k==='sources'){
+              await pg.locator('#sheet details summary').first().click();await look('quellen');
+              await pg.locator('#sheet details summary').first().click();
+              await pg.locator('#moreLicenses summary').click();await pg.waitForFunction(()=>document.querySelector('#moreLicenses')?.dataset.done);await look('lizenzen');
+            }
             if(k==='host'){
               await pg.locator('#turnFields summary').click();await look('turn');
             }
@@ -49,6 +54,8 @@ async function run(){
           await click(pg,'tile');await look('auswahl');
           await click(pg,'newRow');await look('ungueltig');
           await click(pg,'hint','','.decision');await look('bestaetigen');await close();
+          for(let i=0;i<2;i++){await click(pg,'tile','','.hand');await click(pg,'newRow','[data-drop="new"]')}
+          await look('wege');await click(pg,'tile','','.hand');await look('kurzablage');await click(pg,'jump','[data-index="rack"]');
           await click(pg,'more');await look('mehr');await close();
           await click(pg,'leave');await click(pg,'confirm');await ready(pg,a('resume'));await look('wiederaufnahme');
           await click(pg,'shelf');await look('staende');await close();

@@ -135,7 +135,11 @@ function suggest(){
     saveEdit();redrawBoard();
     const text=$('#direction')?.textContent||'Vorschlag bereit.';
     announce(text);
-    if(move.type!=='place')notify(text);
+    // Keep the suggestion beside its target and out of the way of the hand.
+    const placing=move.type==='place';
+    const target=placing?$('.decision'):$('.market');
+    const r=target?.getBoundingClientRect();
+    if(r&&!sheet.open&&(r.top<0||r.bottom>innerHeight))jumpTo(placing?'rack':'market');
   });
 }
 actions.hint=()=>{

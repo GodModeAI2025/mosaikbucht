@@ -86,7 +86,19 @@ async function editing(ctx,pg,label,engine,w){
   await check(pg,{rows:[[4,14,24]]});await sel(pg,[7,80,9]);await click(pg,'newRow');
   await check(pg,{rows:[[4,14,24],[7,80,9]]});
   assert.match(await pg.locator(a('tile',id(80))).getAttribute('aria-label'),/Stern für Sonne 9/);
-  await ready(pg,'#direction','+7');await click(pg,'hint','','.decision');await act(pg,'close','.secondary');
+  await ready(pg,'#direction','+7');
+  await sel(pg,[0,1,2]);await click(pg,'newRow','[data-drop="new"]');
+  await check(pg,{rows:[[4,14,24],[7,80,9],[0,1,2]]});
+  for(const [name,target] of [['market','.market'],['rack','.rack'],['table','.playmat'],['rack','.rack']]){
+    await click(pg,'jump','[data-index="'+name+'"]');
+    assert.ok(await pg.evaluate(target=>{const el=document.querySelector(target),r=el.getBoundingClientRect();
+      return document.activeElement===el&&r.top>=-1&&r.top<innerHeight-100},target));
+  }
+  await tile(pg,3);await click(pg,'newRow','[data-index="near"]');
+  await check(pg,{rows:[[4,14,24],[7,80,9],[0,1,2],[3]]});
+  await click(pg,'undo');await click(pg,'undo');
+  await check(pg,{rows:[[4,14,24],[7,80,9]]});
+  await click(pg,'hint','','.decision');await act(pg,'close','.secondary');
   await check(pg,{rows:[[4,14,24],[7,80,9]]});
   await click(pg,'hint','','.decision');await act(pg,'confirm');
   await pg.waitForFunction(()=>!busy&&tip?.type==='place');await click(pg,'undo');

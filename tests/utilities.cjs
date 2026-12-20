@@ -63,11 +63,18 @@ async function landing(pg,label){
   const firstLicense=pg.locator('#sheet details').first();
   await firstLicense.locator('summary').click();
   assert.equal(await firstLicense.locator('pre').textContent(),fs.readFileSync(path.resolve(__dirname,'../THIRD_PARTY.txt'),'utf8').trim());
+  async function scrollBox(loc){
+    const node=loc.locator('pre');await node.focus();await pg.keyboard.press('End');
+    await pg.waitForFunction(()=>document.activeElement?.scrollTop>0);
+    await pg.keyboard.press('Home');await pg.waitForFunction(()=>document.activeElement?.scrollTop===0);
+  }
+  await scrollBox(firstLicense);
   await firstLicense.locator('summary').click();
   await pg.locator('#moreLicenses summary').click();await pg.waitForFunction(()=>document.querySelector('#moreLicenses')?.dataset.done);
   const text=await pg.locator('#moreLicenses pre').textContent();
   assert.equal(text,fs.readFileSync(path.resolve(__dirname,'../docs/RELAY-NOTICES.txt'),'utf8'));
-  report('Lizenztexte identisch',{label,relayCharacters:text.length});
+  await scrollBox(pg.locator('#moreLicenses'));
+  report('Lizenztexte identisch und per Tastatur scrollbar',{label,relayCharacters:text.length});
   await close(pg);await after(pg,'sources');
   await click(pg,'more');await sel(pg,'shelf');await ready(pg,'#sheet','Hier erscheinen');await close(pg);
   await click(pg,'more');await sel(pg,'tempo');await ready(pg,'#sheet','Aktuell schnell');

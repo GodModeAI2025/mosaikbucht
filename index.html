@@ -12,6 +12,9 @@
   <meta property="og:title" content="Mosaikbucht">
   <meta property="og:description" content="Ein Tisch für vier. Spiel direkt los oder lade bis zu drei Freunde in die Bucht ein.">
   <meta property="og:image" content="https://godmodeai2025.github.io/mosaikbucht/vorschau.jpg">
+  <meta property="og:image:alt" content="Drei Zahlensteine vor der Bucht mit Segelbooten und Leuchtturm">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://godmodeai2025.github.io/mosaikbucht/">
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiA8cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNjIiIGhlaWdodD0iNjIiIHJ4PSIxNyIgZmlsbD0iIzA5M2U1MCIvPgogPHBhdGggZD0iTTEyIDMyYTIwIDIwIDAgMCAxIDQwIDB6IiBmaWxsPSIjZmZiNDQ4Ii8+CiA8cGF0aCBkPSJNMTAgNDBxNS02IDE0LTJ0MTYgMHE4LTQgMTQgMm0tMzkgOXE0LTMgMTEgMHQxNCAwcTUtMyA5LTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZlZjRkNCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==">
   <style>@font-face{
@@ -71,6 +74,7 @@ main:focus,[tabindex="-1"]:focus{outline:none}
 }
 .secondary{background:var(--panel);box-shadow:0 2px 6px var(--shadow),inset 0 0 0 1px var(--stroke)}
 .danger{background:#ab392b;color:white}
+.commit-actions .primary:disabled{opacity:1;color:var(--muted);background:var(--soft)}
 .circle{border-radius:50%;height:44px;padding:0;width:44px;flex-shrink:0}
 .text-action{color:var(--water);padding-inline:.4rem}
 .compact{font-size:.9rem;min-height:44px;gap:.34rem}
@@ -98,10 +102,12 @@ main:focus,[tabindex="-1"]:focus{outline:none}
 #landscape{display:none;pointer-events:none}
 [data-screen="welcome"]{position:relative;overflow-x:clip}
 [data-screen="welcome"] #landscape{
-  display:block;position:absolute;inset:0 0 0 auto;width:max(78%,123svh);max-width:106vw;
+  display:block;position:absolute;inset:0 0 0 auto;width:max(78%,123svh);max-width:86vw;
   overflow:hidden;z-index:-1;
-  mask-image:linear-gradient(to right,transparent 2%,#0001 16%,#0005 24%,black 40%);
-  -webkit-mask-image:linear-gradient(to right,transparent 2%,#0001 16%,#0005 24%,black 40%)
+  --fade:linear-gradient(to right,transparent calc(100% - 78vw),#0001 calc(100% - 66vw),#0004 calc(100% - 58vw),black calc(100% - 46vw))
+}
+#painting{
+  position:absolute;inset:0;-webkit-mask-image:var(--fade);mask-image:var(--fade)
 }
 #coast{position:absolute;width:100%;height:100%;inset:0}
 .dusk{opacity:0}
@@ -422,8 +428,7 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
   .welcome-inner{margin-left:6vw;width:48vw}
   .launch{width:min(22rem,84%)}
   [data-screen="welcome"] #foot{padding-left:5.25vw}
-  [data-screen="welcome"] #landscape{width:85%;max-width:100%;
-    mask-image:linear-gradient(to right,transparent 11%,#0001 21%,#0007 32%,black 46%)}
+  [data-screen="welcome"] #landscape{width:85%}
   .board{gap:.85rem}
   .center{grid-template-columns:1fr 15.6rem;gap:.88rem}
   .supply{gap:.4rem}
@@ -441,8 +446,7 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
   :root{--pad:1.28rem}
   [data-screen="welcome"]{--art:clamp(17rem,49svh,32rem)}
   [data-screen="welcome"] #landscape{
-    width:100%;height:var(--art);max-width:100%;mask-image:linear-gradient(black 68%,#000a 84%,transparent 100%);
-    -webkit-mask-image:linear-gradient(black 68%,#000a 84%,transparent 100%)
+    width:100%;height:var(--art);max-width:100%;--fade:linear-gradient(black 64%,#0005 79%,transparent 94%)
   }
   [data-screen="welcome"] #head{position:absolute;inset:0 0 auto;padding-top:max(env(safe-area-inset-top),1.04rem)}
   [data-screen="welcome"] main{padding-top:calc(var(--art) * .83);align-items:center}
@@ -502,9 +506,9 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
   :root{--pad:.9rem;--tile-w:clamp(2.8rem,11.9vw,3.24rem)}
   .welcome-inner h1{font-size:min(13.2vw,4.7rem);font-weight:655}
   [data-screen="welcome"]{--art:clamp(15.7rem,min(47svh,94vw),28rem)}
-  [data-screen="welcome"] #landscape{mask-image:linear-gradient(black 67%,#000d 82%,transparent 100%)}
-  [data-screen="welcome"] main{padding-top:calc(var(--art) * .86)}
-  #ceramics{top:70%;left:55%;width:47.5%}
+  [data-screen="welcome"] #landscape{--fade:linear-gradient(black 67%,#0007 80%,transparent 93%)}
+  [data-screen="welcome"] main{padding-top:calc(var(--art) * .89)}
+  #ceramics{top:68%;left:55%;width:min(47.5%,calc(var(--art)*.69))}
   #head{gap:.18rem}
   #head .icon{width:20px;height:20px}
   [data-screen="welcome"] #head{padding-top:max(.77rem,env(safe-area-inset-top))}
@@ -610,7 +614,7 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
 }
 @media(min-width:650px) and (max-width:950px) and (orientation:landscape) and (max-height:610px){
   [data-screen="welcome"]{--art:20rem}
-  [data-screen="welcome"] #landscape{height:100%;width:69%;mask-image:linear-gradient(to right,transparent 2%,black 54%)}
+  [data-screen="welcome"] #landscape{height:100%;width:69%;--fade:linear-gradient(to right,transparent 2%,#0004 27%,black 57%)}
   [data-screen="welcome"] #head{position:static}
   [data-screen="welcome"] main{padding:0}
   #ceramics{left:60%;top:69%;width:45%}
@@ -632,7 +636,40 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
   #landscape{opacity:.5}
 }
 .fallback{border-top:1px solid var(--edge);padding-top:1rem}
-.fallback button{margin-inline-start:-.85rem}</style>
+.fallback button{margin-inline-start:-.85rem}
+
+
+/* Short paths for long tables. No floating panel covers a hand or drop target. */
+.market,.rack,.playmat,.turnline{scroll-margin-block:12px}
+.market:focus,.rack:focus,.playmat:focus{outline:none}
+.shortcuts{
+  display:flex;align-items:center;gap:.45rem;max-width:100%;margin-top:.56rem;
+  padding:.15rem .46rem;border-radius:.9rem;background:var(--paper);flex-wrap:wrap
+}
+.shortcuts button,.return-hand{min-height:44px;font-size:.92rem;line-height:1.2;padding:.36rem .56rem}
+.shortcuts .icon{transform:rotate(-90deg)}
+.shortcuts span{color:var(--muted);font-size:.865rem}
+.shortcuts :is(span,.secondary){margin-inline-start:auto}
+.shortcuts .secondary{border-radius:.7rem}
+.offer-help{font-weight:620;font-size:.91rem;color:var(--water)}
+@media(min-width:951px){
+  .dense .market{position:sticky;top:.94rem;align-self:start;min-height:14rem}
+  .shortcuts{margin-inline:auto;max-width:32rem}
+}
+@media(max-width:950px){
+  .market:has(.return-hand,.offer-help){flex-wrap:wrap}
+  .market .return-hand{font-size:.85rem}
+}
+@media(max-width:610px){
+  .shortcuts{gap:.23rem;padding:.1rem .24rem}
+  .shortcuts button{font-size:.85rem;gap:.2rem;padding:.27rem .39rem}
+  .shortcuts span{font-size:.8rem;margin-right:.37rem}
+  .offer-help{font-size:.83rem;margin-right:.3rem}
+  .dense .market{padding-bottom:.41rem;row-gap:.36rem}
+}
+@media(max-width:359px){
+  .shortcuts .icon{display:none}
+}</style>
 </head>
 <body>
   <svg aria-hidden="true" focusable="false" class="defs" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5" stroke-width="2.4"/></symbol>
@@ -675,7 +712,7 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 4a1 1 0 0 1 1-1h12l3 3v14q0 1-1 1H5q-1 0-1-1zm4-1v6h8V3M8 21v-7h8v7"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 14 6-6m-4-2 2-2a5 5 0 1 1 7 7l-3 3m-4 4-2 2a5 5 0 1 1-7-7l3-3"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4" stroke-width="2.4"/></symbol></defs></svg>
-  <div id="landscape" aria-hidden="true"><svg id="coast" viewBox="0 0 1200 960" fill="none" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <div id="landscape" aria-hidden="true"><div id="painting"><svg id="coast" viewBox="0 0 1200 960" fill="none" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="sky" x2=".28" y2="1"><stop stop-color="#6ac6d5"/><stop offset=".52" stop-color="#a8e1de"/><stop offset="1" stop-color="#ffebbc"/></linearGradient>
     <linearGradient id="nightSky" x2=".1" y2="1"><stop stop-color="#102540"/><stop offset=".6" stop-color="#246078"/><stop offset="1" stop-color="#e4976c"/></linearGradient>
@@ -858,7 +895,7 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
   </g>
   <rect x="0" y="0" width="1200" height="960" fill="url(#paper)" style="mix-blend-mode:soft-light"/>
 </svg>
-    <canvas id="shimmer"></canvas>
+    <canvas id="shimmer"></canvas></div>
     <div id="ceramics"></div>
   </div>
   <header id="head"></header>
@@ -2865,17 +2902,28 @@ function isTurn(){
   return !!(view?.state&&!view.state.win&&view.seat===view.state.turn&&!room.paused&&
     !room.privacy&&!room.sending&&!room.obscured&&!view.players[view.seat].bot);
 }
+function largeTable(){return (edit?.rows||view.state.table).length>=3&&!view.state.win}
+function jumpTo(key){
+  const node=$({rack:'.rack',market:'.market',table:'.playmat'}[key]);
+  if(!node||sheet.open)return;
+  focusPart(node);
+  const target=key==='market'?$('.turnline'):node;
+  target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+}
+actions.jump=el=>jumpTo(el.dataset.index);
 function market(canDraw){
   const v=view.state;
   const label=v.left?'Einen verdeckten Stein ziehen und den Zug beenden':'Der Beutel ist leer';
-  return `<aside class="market"><div class="market-head"><h2>Markt</h2><small>${canDraw?'Einen ziehen':'Vorrat'}</small></div>
+  return `<aside class="market" tabindex="-1" aria-label="Markt"><div class="market-head"><h2>Markt</h2><small>${canDraw?'Einen ziehen':'Vorrat'}</small></div>
     <div class="supply">
       ${v.market.map(id=>stone(id,0,'market',canDraw)).join('')}
       ${button('drawBag',icon('bag',26)+`<span>${v.left}</span>`,'bag'+(tip?.type==='bag'?' proposed':''),
       `aria-label="Beutel · ${stones(v.left)}. ${label}" title="${label}" ${!canDraw||!v.left?'disabled':''}`)}
     </div>
+    ${canDraw&&tip&&tip.type!=='place'?'<p class="offer-help">'+esc(tip.type==='market'?'Tipp · '+Bay.label(tip.tile)+' ziehen':tip.type==='pass'?'Tipp · Passen':'Tipp · Aus dem Beutel ziehen')+'</p>':''}
     <p class="supply-hint">${!v.left&&!v.market.length?'Der Vorrat ist leer.':canDraw?'Ziehen beendet deinen Zug.':edit?.dirty?'Lege die Steine zurück, um zu ziehen.':'Du kannst in deinem Zug ziehen.'}</p>
     ${!v.left&&!v.market.length&&!v.win?button('pass','Passen','secondary',disable(canDraw?'':'Passen ist erst ohne Entwurf im eigenen Zug möglich.')):''}
+    ${largeTable()?button('jump',icon('hand',17)+'Hand ansehen','text-action return-hand','data-index="rack"'):''}
   </aside>`;
 }
 function wind() {
@@ -2894,7 +2942,7 @@ function tableControls(on){
 }
 function boardRows(on) {
   const rows=edit?.rows||view.state.table;
-  return `<div class="board-rows ${rows.length?'':'blank'}" aria-label="Tisch" data-drop="new">
+  return `<div class="board-rows ${rows.length?'':'blank'}" role="group" aria-label="Tisch" data-drop="new">
     ${rows.map((r,i)=>{
       const result=Bay.row(r), ids=result.ids||r;
       const zone=on?`data-drop="${i}"`:'';
@@ -2927,7 +2975,7 @@ function rackControls(on) {
     status?.ok?(tip?'Vorschlag · ':'')+'+'+shells(status.gain)+(status.bonus?' inkl. Windbonus':'')+' · Bestätige deinen Zug.':
     status?.why||(!v.left&&!v.market.length?'Vorrat leer. Lege aus oder passe.':'Wähle Steine aus oder ziehe einen. Ziehen beendet deinen Zug.');
   const next=sorting==='number'?'Symbol':'Zahl';
-  return `<section class="rack" data-drop="hand">
+  return `<section class="rack" tabindex="-1" aria-label="Eigene Hand" data-drop="hand">
     <div class="rack-top">
        <h2>${room.couch?esc(view.players[view.seat].name):'Deine Hand'} <span>${ids.length}</span></h2>
        <div class="tools">
@@ -2938,6 +2986,11 @@ function rackControls(on) {
        </div>
     </div>
     <div class="hand">${ids.map(id=>stone(id,0,'rack',on)).join('')||'<span>Alle eigenen Steine liegen auf dem Tisch.</span>'}</div>
+    ${largeTable()?`<nav class="shortcuts" aria-label="Am Spieltisch">
+      ${button('jump',icon('go',16)+'Markt','text-action','data-index="market" aria-label="Zum Markt"')}
+      ${button('jump',icon('go',16)+'Tisch','text-action','data-index="table" aria-label="Zum Tisch"')}
+      ${on&&c?button('newRow','Neu auslegen','secondary','data-index="near"'):`<span>${(edit?.rows||v.table).length} Kombinationen</span>`}
+    </nav>`:''}
     <div class="decision">
       <p id="direction" class="${status&&!status.ok?'invalid':''}">${esc(hint)}</p>
       ${on?`<div class="commit-actions">
@@ -2998,8 +3051,8 @@ function redrawBoard(){
     </div>
     ${blocked?button('room',room.host?'Plätze verwalten':'Verbindung','secondary'):v.win?button('score','Zum Ergebnis','primary'):wind()}
   </div>`;
-  const row=`<div class="center">
-      <section class="playmat">
+  const row=`<div class="center ${largeTable()?'dense':''}">
+      <section class="playmat" tabindex="-1" aria-label="Ausgelegte Kombinationen">
         <div class="table-header"><h2>Tisch <span>· Runde ${Math.floor(v.steps/4)+1}</span></h2>${tableControls(on)}</div>
         ${boardRows(on)}
       </section>${market(canDraw)}
@@ -3017,6 +3070,9 @@ function renderRoom() {
   activeGame=v?room.r.id+'.'+room.tag(view):'';
   const transition=activeGame!==before;
   if(transition){
+    if(!sheet.open&&!$('#toast').hidden&&room.saveStatus!=='memory'){
+      clearTimeout(toastId);$('#toast').hidden=true;
+    }
     edit=null;tip=null;showingTable=false;
     stopAdvice();
     if (modal==='room'||modal==='confirm'&&previous?.win)closeModal(false);
@@ -3187,7 +3243,11 @@ function suggest(){
     saveEdit();redrawBoard();
     const text=$('#direction')?.textContent||'Vorschlag bereit.';
     announce(text);
-    if(move.type!=='place')notify(text);
+    // Keep the suggestion beside its target and out of the way of the hand.
+    const placing=move.type==='place';
+    const target=placing?$('.decision'):$('.market');
+    const r=target?.getBoundingClientRect();
+    if(r&&!sheet.open&&(r.top<0||r.bottom>innerHeight))jumpTo(placing?'rack':'market');
   });
 }
 actions.hint=()=>{
@@ -3348,8 +3408,8 @@ actions.sources=()=>{
     <p>Die Landschaft, Symbole, Regeln und Spielklänge wurden für Mosaikbucht entworfen. Die Klänge entstehen in deinem Browser. Das GitHub-Zeichen führt zum Projekt.</p>
     <p>Fraunces ist lokal eingebettet. Für die Einladungen und den optionalen Relay-Modus sind qrcode-generator und iroh-web enthalten. Der Verbindungscode stammt aus dem eigenen Projekt Orbitrennen.</p>
     <a href="https://github.com/GodModeAI2025/mosaikbucht/blob/main/docs/QUELLEN.md" target="_blank" rel="noopener noreferrer">Quellen und Gestaltung im Projekt</a>
-    <details><summary>Lizenztexte und Herkunft</summary><pre>${esc($('#third-party').textContent)}</pre></details>
-    <details id="moreLicenses"><summary>Weitere Relay-Lizenzen</summary><pre tabindex="0" aria-label="Lizenzliste des Relay-Moduls">Wird entpackt …</pre></details>
+    <details><summary>Lizenztexte und Herkunft</summary><pre role="region" aria-label="Lizenztexte und Herkunft" tabindex="0">${esc($('#third-party').textContent)}</pre></details>
+    <details id="moreLicenses"><summary>Weitere Relay-Lizenzen</summary><pre role="region" tabindex="0" aria-label="Lizenzliste des Relay-Moduls">Wird entpackt …</pre></details>
   </div>`,{wide:true});
   const group=$('#moreLicenses'),el=$('pre',group);
   group.ontoggle=async()=>{

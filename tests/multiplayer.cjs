@@ -19,8 +19,8 @@ const all=(f,arg,timeout)=>Promise.all(players.map(pg=>until(pg,f,arg,timeout)))
 async function setup(i){
   const engine=engines[i%engines.length];
   const browser=browsers[engine] ||= await launch(engine);
-  const mobile=i%2===1;
-  const ctx=await browser.newContext(params(mobile?390:1340,mobile?844:920,mobile?'dark':'light',mobile,i%3===0));
+  const w=Number(process.env.WIDTH)||(i%2===1?390:1340),mobile=w<600;
+  const ctx=await browser.newContext(params(w,mobile?w===320?640:844:920,mobile?'dark':'light',mobile,i%3===0));
   if(mode==='local'){
     await ctx.routeWebSocket(/^wss:\/\/0\.peerjs\.com\//,ws=>{
       const id=new URL(ws.url()).searchParams.get('id');broker.set(id,ws);
@@ -76,6 +76,7 @@ async function linkCheck(host){
   assert.ok(/^MB-[A-Z2-9]{4}(-[A-Z2-9]{4}){2}(-[0-9a-f]{64})?$/.test(code));
   assert.equal(code.length>24,relay);
   const qr=await host.locator('.qr svg').screenshot();
+  report('QR-Größe',{width:PNG.sync.read(qr).width});
   const img=PNG.sync.read(qr);
   const result=jsQR(new Uint8ClampedArray(img.data),img.width,img.height);
   assert.ok(result?.data===url,'QR-Code nicht lesbar');

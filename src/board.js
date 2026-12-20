@@ -54,17 +54,28 @@ function isTurn(){
   return !!(view?.state&&!view.state.win&&view.seat===view.state.turn&&!room.paused&&
     !room.privacy&&!room.sending&&!room.obscured&&!view.players[view.seat].bot);
 }
+function largeTable(){return (edit?.rows||view.state.table).length>=3&&!view.state.win}
+function jumpTo(key){
+  const node=$({rack:'.rack',market:'.market',table:'.playmat'}[key]);
+  if(!node||sheet.open)return;
+  focusPart(node);
+  const target=key==='market'?$('.turnline'):node;
+  target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+}
+actions.jump=el=>jumpTo(el.dataset.index);
 function market(canDraw){
   const v=view.state;
   const label=v.left?'Einen verdeckten Stein ziehen und den Zug beenden':'Der Beutel ist leer';
-  return `<aside class="market"><div class="market-head"><h2>Markt</h2><small>${canDraw?'Einen ziehen':'Vorrat'}</small></div>
+  return `<aside class="market" tabindex="-1" aria-label="Markt"><div class="market-head"><h2>Markt</h2><small>${canDraw?'Einen ziehen':'Vorrat'}</small></div>
     <div class="supply">
       ${v.market.map(id=>stone(id,0,'market',canDraw)).join('')}
       ${button('drawBag',icon('bag',26)+`<span>${v.left}</span>`,'bag'+(tip?.type==='bag'?' proposed':''),
       `aria-label="Beutel · ${stones(v.left)}. ${label}" title="${label}" ${!canDraw||!v.left?'disabled':''}`)}
     </div>
+    ${canDraw&&tip&&tip.type!=='place'?'<p class="offer-help">'+esc(tip.type==='market'?'Tipp · '+Bay.label(tip.tile)+' ziehen':tip.type==='pass'?'Tipp · Passen':'Tipp · Aus dem Beutel ziehen')+'</p>':''}
     <p class="supply-hint">${!v.left&&!v.market.length?'Der Vorrat ist leer.':canDraw?'Ziehen beendet deinen Zug.':edit?.dirty?'Lege die Steine zurück, um zu ziehen.':'Du kannst in deinem Zug ziehen.'}</p>
     ${!v.left&&!v.market.length&&!v.win?button('pass','Passen','secondary',disable(canDraw?'':'Passen ist erst ohne Entwurf im eigenen Zug möglich.')):''}
+    ${largeTable()?button('jump',icon('hand',17)+'Hand ansehen','text-action return-hand','data-index="rack"'):''}
   </aside>`;
 }
 function wind() {
@@ -83,7 +94,7 @@ function tableControls(on){
 }
 function boardRows(on) {
   const rows=edit?.rows||view.state.table;
-  return `<div class="board-rows ${rows.length?'':'blank'}" aria-label="Tisch" data-drop="new">
+  return `<div class="board-rows ${rows.length?'':'blank'}" role="group" aria-label="Tisch" data-drop="new">
     ${rows.map((r,i)=>{
       const result=Bay.row(r), ids=result.ids||r;
       const zone=on?`data-drop="${i}"`:'';
@@ -116,7 +127,7 @@ function rackControls(on) {
     status?.ok?(tip?'Vorschlag · ':'')+'+'+shells(status.gain)+(status.bonus?' inkl. Windbonus':'')+' · Bestätige deinen Zug.':
     status?.why||(!v.left&&!v.market.length?'Vorrat leer. Lege aus oder passe.':'Wähle Steine aus oder ziehe einen. Ziehen beendet deinen Zug.');
   const next=sorting==='number'?'Symbol':'Zahl';
-  return `<section class="rack" data-drop="hand">
+  return `<section class="rack" tabindex="-1" aria-label="Eigene Hand" data-drop="hand">
     <div class="rack-top">
        <h2>${room.couch?esc(view.players[view.seat].name):'Deine Hand'} <span>${ids.length}</span></h2>
        <div class="tools">
@@ -127,6 +138,11 @@ function rackControls(on) {
        </div>
     </div>
     <div class="hand">${ids.map(id=>stone(id,0,'rack',on)).join('')||'<span>Alle eigenen Steine liegen auf dem Tisch.</span>'}</div>
+    ${largeTable()?`<nav class="shortcuts" aria-label="Am Spieltisch">
+      ${button('jump',icon('go',16)+'Markt','text-action','data-index="market" aria-label="Zum Markt"')}
+      ${button('jump',icon('go',16)+'Tisch','text-action','data-index="table" aria-label="Zum Tisch"')}
+      ${on&&c?button('newRow','Neu auslegen','secondary','data-index="near"'):`<span>${(edit?.rows||v.table).length} Kombinationen</span>`}
+    </nav>`:''}
     <div class="decision">
       <p id="direction" class="${status&&!status.ok?'invalid':''}">${esc(hint)}</p>
       ${on?`<div class="commit-actions">
@@ -187,8 +203,8 @@ function redrawBoard(){
     </div>
     ${blocked?button('room',room.host?'Plätze verwalten':'Verbindung','secondary'):v.win?button('score','Zum Ergebnis','primary'):wind()}
   </div>`;
-  const row=`<div class="center">
-      <section class="playmat">
+  const row=`<div class="center ${largeTable()?'dense':''}">
+      <section class="playmat" tabindex="-1" aria-label="Ausgelegte Kombinationen">
         <div class="table-header"><h2>Tisch <span>· Runde ${Math.floor(v.steps/4)+1}</span></h2>${tableControls(on)}</div>
         ${boardRows(on)}
       </section>${market(canDraw)}
@@ -206,6 +222,9 @@ function renderRoom() {
   activeGame=v?room.r.id+'.'+room.tag(view):'';
   const transition=activeGame!==before;
   if(transition){
+    if(!sheet.open&&!$('#toast').hidden&&room.saveStatus!=='memory'){
+      clearTimeout(toastId);$('#toast').hidden=true;
+    }
     edit=null;tip=null;showingTable=false;
     stopAdvice();
     if (modal==='room'||modal==='confirm'&&previous?.win)closeModal(false);

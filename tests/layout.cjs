@@ -1,7 +1,7 @@
 'use strict';
 const {assert,launch,params,open,click,ready,snap,viewport,report,issues,out}=require('./base.cjs');
 const engines=(process.env.ENGINES||'chromium,webkit').split(',');
-const layout=[[1440,900],[390,844],[320,640],[1024,768],[820,900],[1360,768],[844,390],[568,320],[412,892],[768,1024],[1180,820],[1920,1080]];
+const layout=[[1440,900],[390,844],[320,640],[1024,768],[820,900],[1360,768],[844,390],[568,320],[412,892],[768,1024],[1180,820],[1920,1080],[1200,630],[1280,1024],[1221,1050],[960,1024]];
 const widths=process.env.WIDTHS?.split(',').map(Number);
 const failures=[];
 async function run(){

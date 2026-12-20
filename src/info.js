@@ -83,8 +83,8 @@ actions.sources=()=>{
     <p>Die Landschaft, Symbole, Regeln und Spielklänge wurden für Mosaikbucht entworfen. Die Klänge entstehen in deinem Browser. Das GitHub-Zeichen führt zum Projekt.</p>
     <p>Fraunces ist lokal eingebettet. Für die Einladungen und den optionalen Relay-Modus sind qrcode-generator und iroh-web enthalten. Der Verbindungscode stammt aus dem eigenen Projekt Orbitrennen.</p>
     <a href="https://github.com/GodModeAI2025/mosaikbucht/blob/main/docs/QUELLEN.md" target="_blank" rel="noopener noreferrer">Quellen und Gestaltung im Projekt</a>
-    <details><summary>Lizenztexte und Herkunft</summary><pre>${esc($('#third-party').textContent)}</pre></details>
-    <details id="moreLicenses"><summary>Weitere Relay-Lizenzen</summary><pre tabindex="0" aria-label="Lizenzliste des Relay-Moduls">Wird entpackt …</pre></details>
+    <details><summary>Lizenztexte und Herkunft</summary><pre role="region" aria-label="Lizenztexte und Herkunft" tabindex="0">${esc($('#third-party').textContent)}</pre></details>
+    <details id="moreLicenses"><summary>Weitere Relay-Lizenzen</summary><pre role="region" tabindex="0" aria-label="Lizenzliste des Relay-Moduls">Wird entpackt …</pre></details>
   </div>`,{wide:true});
   const group=$('#moreLicenses'),el=$('pre',group);
   group.ontoggle=async()=>{
