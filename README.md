@@ -13,6 +13,8 @@ Ein Zahlensteinspiel für einen Tisch mit vier Plätzen. Sammle 15 Muscheln oder
 
 **Offline speichern** lädt die vollständige Spielseite herunter. Öffne die HTML-Datei dann lokal. Eine Solo- oder gemeinsame Runde am Gerät braucht kein Netz. Spielstände, Namen und Codes gehören zum jeweiligen Browserprofil und werden nicht in den Download aufgenommen.
 
+**Wenn ihr beide WebKit verwendet** und die Einladung im Warteraum stehen bleibt, öffnet **Einladen → Relay**. Als Host kannst du dafür auch **Auf Relay wechseln** wählen und den neuen Link teilen. Im [Browserlauf](docs/TESTS.md) kam die direkte Verbindung zwischen zwei automatisierten WebKit-Fenstern auf demselben Mac nicht zustande. Über Relay konnten dort vier Personen bis zur Revanche spielen.
+
 ## Spielregeln
 
 1. **Start** · Je zweimal die Zahlen 1–10 mit Sonne, Welle, Blatt und Blüte sowie vier Sterne ergeben 84 Steine. Jeder Platz erhält zehn. Drei liegen offen im Markt, 41 liegen verdeckt im Beutel. Platz 1 beginnt. Die Plätze folgen in Nummernfolge. Jede Revanche beginnt einen Platz weiter.
