@@ -70,15 +70,23 @@ const Shelf=(()=>{
   function save(raw,report) {
     const r=structuredClone(raw);
     r.time=Math.max(Date.now(),(latest.get(r.id)?.time||r.time||0)+1);
+    raw.time=r.time;
     latest.set(r.id,r);
     let fast=false;
     try{localStorage.setItem(base+'state.'+r.id,JSON.stringify(r));fast=true}catch{}
     report(fast?'local':'pending');
     const onFinish=state=>{ if(latest.get(r.id)===r) report(state) };
     const t=setTimeout(()=>onFinish(fast?'local':'memory'),2000);
-    const confirmed=transaction('readwrite',s=>s.put(r)).then(()=>{
-      clearTimeout(t);onFinish(fast?'both':'db');return true;
-    }).catch(()=>{clearTimeout(t);onFinish(fast?'local':'memory');return false});
+    function finish(dbOK){
+      clearTimeout(t);
+      // Once on disk, do not shadow updates or deletions originating in other tabs.
+      if(latest.get(r.id)===r){
+        if(fast||dbOK)latest.delete(r.id);
+        report(dbOK?(fast?'both':'db'):(fast?'local':'memory'));
+      }
+      return dbOK;
+    }
+    const confirmed=transaction('readwrite',s=>s.put(r)).then(()=>finish(true),()=>finish(false));
     return {fast,confirmed};
   }
   async function remove(id) {

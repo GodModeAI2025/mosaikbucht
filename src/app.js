@@ -17,9 +17,9 @@ const shells=t=>titleList(t,'Muschel');
 const stones=n=>n+' '+(n===1?'Stein':'Steine');
 const storedText={both:'Lokal gesichert',local:'Im Browserspeicher',db:'In IndexedDB gesichert',pending:'Sichere …',memory:'Nur im Arbeitsspeicher'};
 let room=null,view=null,scene='',modal='',restoreButton=null,restoreKey='',activeGame='',saves=[],toastId,saveEpoch=0;
-let edit=null,drag=null,feedback=null,confirmAction=null,starting=false,tip=null;
+let edit=null,drag=null,confirmAction=null,starting=false,tip=null;
 let botTimer=0,botTask=null,suggestTask=null,busy=false,moveEpoch=0;
-let sorting=Shelf.setting('sort')==='number'?'number':'suit',blindRack=false;
+let sorting=Shelf.setting('sort')==='number'?'number':'suit';
 const actions=Object.create(null), forms=Object.create(null);
 const invited=location.hash.includes('raum=')?location.hash:'';
 function announce(text,alert=false){
@@ -130,10 +130,10 @@ function cleanup(){
   closeModal(false);
   stopAdvice();endDrag();
   clearTimeout(toastId);$('#toast').hidden=true;
-  room?.close();room=null;view=null;edit=null;feedback=null;tip=null;activeGame='';blindRack=false;
+  room?.close();room=null;view=null;edit=null;tip=null;activeGame='';
   $('#alerts').textContent='';$('#voice').textContent='';
 }
-async function enter(r,turn=[]) {
+async function enter(r,turn=[],resume=false) {
   if(starting||room)return;
   starting=true;
   const active=new Room(r,{
@@ -147,7 +147,7 @@ async function enter(r,turn=[]) {
   });
   room=active;
   try {
-    const error=await active.open(turn);
+    const error=await active.open(turn,resume);
     if(error){room=null;notify(error,true);return}
     closeModal(false);saveEpoch++;
     if(invited)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
@@ -169,7 +169,7 @@ actions.exit=async()=>{cleanup();await welcome();focusPart($('#welcome-title'))}
 actions.leave=leave;
 actions.close=()=>closeModal();
 actions.confirm=()=>{const fn=confirmAction;closeModal();return fn?.()};
-actions.sound=()=>{Effects.toggleSound();const inside=modal==='more';updateBar();if(inside)options();focusPart($('[data-do="sound"]',inside?sheet:head));notify(Effects.sound?'Ton eingeschaltet':'Ton ausgeschaltet')};
+actions.sound=()=>{Effects.toggleSound();updateBar();focusPart($('[data-do="sound"]',head));notify(Effects.sound?'Ton eingeschaltet':'Ton ausgeschaltet')};
 actions.motion=()=>{Effects.toggleMotion();updateBar();focusPart($('[data-do="motion"]',head))};
 actions.offline=()=>{download('Mosaikbucht.html',cleanDocument,'text/html;charset=utf-8');notify('Die Spieldatei enthält keine gespeicherten Partien.')};
 actions.full=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();if(modal==='more')options()}catch{notify('Vollbild ist in diesem Fenster nicht verfügbar.')}};

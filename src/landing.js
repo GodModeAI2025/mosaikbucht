@@ -122,14 +122,15 @@ forms.network=form=>{
   const prev=saves.find(s=>s.id===form.dataset.id);
   if(prev&&prev.key!==code.key)return notify('Dieser Link gehört zu einem anderen Raum.',true);
   const r=prev?{...prev,code:code.code,relay}:Room.record(mode,[name],code||{relay});
-  return enter(r,turn);
+  return enter(r,turn,!!prev);
 };
 function savedRows(){
-  return saves.map(r=>{
+  return saves.map((r,index)=>{
     const v=r.table?.state, who=r.table?.players.filter(p=>!p.bot).map(p=>p.name).join(' · ')||r.name;
     const stamp=new Date(r.time).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
-    const summary=(v?.win||r.summary?.done)?'Beendet':v||r.summary?.game?'Nach '+(v?.steps??r.summary?.turn)+' Zügen':'Warteraum';
-    const title=modes[r.mode]+' · '+who;
+    const steps=v?.steps??r.summary?.turn;
+    const summary=(v?.win||r.summary?.done)?'Beendet':v||r.summary?.game?(steps===1?'Nach einem Zug':steps?'Nach '+steps+' Zügen':'Noch kein Zug'):'Warteraum';
+    const title=(saves.length>1?(index+1)+'. ':'')+modes[r.mode]+' · '+who;
     return `<div class="save-row">${button('resume',`<strong>${esc(title)}</strong><small>${stamp} · ${summary}${r.draft?' · Entwurf':''}</small>`,'save-name',`data-id="${r.id}"`)}
       ${round('erase','trash','Partie löschen · '+title+' · '+stamp,`data-id="${r.id}"`)}</div>`;
   }).join('')||'<p>Hier erscheinen deine lokal gespeicherten Partien.</p>';
@@ -139,8 +140,8 @@ actions.resume=async el=>{
   const r=(await Shelf.list()).find(r=>r.id===el.dataset.id);
   if(!r)return notify('Diese Partie ist nicht mehr verfügbar.',true);
   if(r.mode==='guest')return connectSheet(false,r.code,r.id);
-  if(r.mode==='host')return confirmBox('Raum weiterführen?',r.relay?'Der Relay-Dienst erstellt eine neue Adresse. Teile den neuen Einladungslink mit deinen Gästen. Sie können damit ihren gespeicherten Platz wieder öffnen.':'Du verbindest dich erneut über PeerJS und Google STUN. Deine Gäste können ihren bisherigen Raumcode nutzen.','Raum öffnen',()=>enter(r));
-  return enter(r);
+  if(r.mode==='host')return confirmBox('Raum weiterführen?',r.relay?'Der Relay-Dienst erstellt eine neue Adresse. Teile den neuen Einladungslink mit deinen Gästen. Sie können damit ihren gespeicherten Platz wieder öffnen.':'Du verbindest dich erneut über PeerJS und Google STUN. Deine Gäste können ihren bisherigen Raumcode nutzen.','Raum öffnen',()=>enter(r,[],true));
+  return enter(r,[],true);
 };
 actions.erase=el=>{
   const r=saves.find(r=>r.id===el.dataset.id);

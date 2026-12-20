@@ -5,7 +5,8 @@ function safeRun(op) {
     if(p&&typeof p.catch==='function')p.catch(()=>notify('Das hat nicht geklappt. Prüfe deinen Spielstand und versuche es erneut.',true));
   }catch{notify('Der Vorgang konnte nicht abgeschlossen werden.',true)}
 }
-document.addEventListener('pointerdown',Effects.arm,{passive:true,capture:true});
+// A real new press must never be swallowed by the previous drag’s synthetic click.
+document.addEventListener('pointerdown',()=>{suppressClick=0;Effects.arm()},{passive:true,capture:true});
 document.addEventListener('click',e=>{
   if(e.detail&&performance.now()<suppressClick){e.preventDefault();suppressClick=0;return}
   const el=e.target.closest('button[data-do]');

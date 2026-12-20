@@ -69,7 +69,7 @@ function market(canDraw){
 }
 function wind() {
   const v=view.state, upcoming=Bay.suits[(v.breeze+1)%4];
-  return button('wind',`<span class="wind-mark s${v.breeze}">${glyph(v.breeze)}</span><span class="wind-label">${Bay.suits[v.breeze]} <b>+1</b></span>`,'wind',`aria-label="Windbonus für ${Bay.suits[v.breeze]}. Danach ${upcoming}. Regel anzeigen"`);
+  return button('wind',`<span class="wind-mark s${v.breeze}">${glyph(v.breeze)}</span><span class="wind-label">${Bay.suits[v.breeze]} <b>+1</b></span>`,'wind',`aria-label="${Bay.suits[v.breeze]} +1 Muschel Windbonus. Danach ${upcoming}. Regel anzeigen"`);
 }
 function tableControls(on){
   if(!on)return '';
@@ -142,7 +142,7 @@ function resultPanel(){
   const heading=win.seats.length>1?'Gemeinsamer Sieg':win.seats.includes(view.seat)&&!room.couch?'Du gewinnst!':statusText();
   const standings=Bay.seats.slice().sort((i,j)=>+win.seats.includes(j)-+win.seats.includes(i)||view.state.scores[j]-view.state.scores[i]||view.state.sizes[i]-view.state.sizes[j]);
   return `<section class="lobby join-lobby results"><span class="trophy">${icon('shell',45)}</span>
-    <h1 tabindex="-1" data-topic>${esc(heading)}</h1><p>${esc(win.why)} · ${view.state.steps} Züge</p>
+    <h1 tabindex="-1" data-topic>${esc(heading)}</h1><p>${esc(win.why)} · ${view.state.steps===1?'Ein Zug':view.state.steps+' Züge'}</p>
     <ol class="seating">${standings.map(i=>`<li><span class="avatar a${i}">${i+1}</span>
       <div><strong>${esc(view.players[i].name)}${win.seats.includes(i)?' · Sieg':''}</strong>
       <small>${stones(view.state.sizes[i])} übrig</small></div><b>${shells(view.state.scores[i])}</b></li>`).join('')}</ol>
@@ -206,7 +206,7 @@ function renderRoom() {
   activeGame=v?room.r.id+'.'+room.tag(view):'';
   const transition=activeGame!==before;
   if(transition){
-    edit=null;tip=null;feedback=null;showingTable=false;
+    edit=null;tip=null;showingTable=false;
     stopAdvice();
     if (modal==='room'||modal==='confirm'&&previous?.win)closeModal(false);
     if(v?.win)Effects.play('win');

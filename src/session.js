@@ -12,7 +12,6 @@ class Room {
     this.r=structuredClone(record);
     this.events=events;
     this.peers=new Map();
-    this.contacts=[];
     this.info='';this.saveStatus='pending';
     this.network=['host','guest'].includes(record.mode);
     this.guest=record.mode==='guest';
@@ -57,9 +56,18 @@ class Room {
       this.events.change();
     }
   }
-  async open(turn=[]) {
+  async open(turn=[],resume=false) {
     if(!await Shelf.hold(this.r.id))return 'Diese Partie ist in einem anderen Tab geöffnet.';
     if(this.closed){Shelf.free(this.r.id);return ''}
+    // A previous owner may have saved or deleted this record while the confirmation was open.
+    if(resume){
+      const current=(await Shelf.list()).find(r=>r.id===this.r.id);
+      if(this.closed||!current||current.mode!==this.r.mode||current.key!==this.r.key){
+        Shelf.free(this.r.id);
+        return 'Dieser Spielstand ist nicht mehr verfügbar. Öffne die Partien erneut.';
+      }
+      this.r=this.guest?{...current,code:this.r.code,relay:this.r.relay}:current;
+    }
     if(!this.guest) {
       this.selectSeat();
       this.persist();

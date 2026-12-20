@@ -84,8 +84,8 @@ main:focus,[tabindex="-1"]:focus{outline:none}
 [data-screen="welcome"] #landscape{
   display:block;position:absolute;inset:0 0 0 auto;width:max(78%,123svh);max-width:106vw;
   overflow:hidden;z-index:-1;
-  mask-image:linear-gradient(to right,transparent 1%,#0002 13%,#0008 24%,black 39%);
-  -webkit-mask-image:linear-gradient(to right,transparent 1%,#0002 13%,#0008 24%,black 39%)
+  mask-image:linear-gradient(to right,transparent 2%,#0001 16%,#0005 24%,black 40%);
+  -webkit-mask-image:linear-gradient(to right,transparent 2%,#0001 16%,#0005 24%,black 40%)
 }
 #coast{position:absolute;width:100%;height:100%;inset:0}
 .dusk{opacity:0}
@@ -131,7 +131,7 @@ main:focus,[tabindex="-1"]:focus{outline:none}
 .crest{color:var(--water);display:flex;align-items:center;margin-bottom:1.12rem;gap:.7rem}
 .crest span{background:currentColor;opacity:.63;width:1.9rem;height:1px}
 .crest span:first-child{width:.9rem}
-.welcome-inner h1{font-size:clamp(3.45rem,6.42vw,7.3rem);font-weight:630;line-height:1.02;letter-spacing:-.056em;
+.welcome-inner h1{font-size:clamp(3.45rem,6.42vw,7.3rem);font-weight:630;line-height:1.32;margin-block:-.15em;letter-spacing:-.056em;
  font-variation-settings:"SOFT" 45,"WONK" 1;text-wrap:nowrap}
 .hook{font-size:clamp(1.06rem,1.42vw,1.32rem);margin-block:1.28rem 2rem;line-height:1.45;max-width:min(23.6em,79%);letter-spacing:-.016em}
 .launch{display:grid;gap:.83rem;width:min(23.25rem,82%);grid-template-columns:minmax(0,1fr)}
