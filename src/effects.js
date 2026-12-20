@@ -103,3 +103,39 @@ const Effects=(()=>{
   return {sync,on,play,arm,toggleMotion,toggleSound,get sound(){return sound},get auto(){return media.matches},
     get gl(){return !!gl},get audioOK(){return !!(window.AudioContext||window.webkitAudioContext)}};
 })();
+
+// Map the current visual frame (including an in-progress movement) to the next
+// layout. Only the porcelain moves. The button and focus ring already belong
+// to their new slot. Never animate through a handover or show an opponent's hand.
+const Motion=(()=>{
+  let frame=null;
+  function remember(){
+    if(!Effects.on()||!room||room.privacy||scene!=='playing'||sheet.open)return null;
+    const rects=new Map();
+    for(const n of $$('.stone:not([data-zone="market"])')){
+      const r=$('.ceramic',n).getBoundingClientRect();
+      if(r.bottom>0&&r.top<innerHeight)rects.set(n.dataset.id,r);
+    }
+    return {rects,id:room.r.id,seat:view?.seat};
+  }
+  function settle(start){
+    if(!start||start.id!==room?.r.id||start.seat!==view?.seat||room.privacy||!Effects.on()||scene!=='playing')return;
+    if(frame)cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(()=>{
+      if(scene!=='playing'||room?.privacy||start.id!==room?.r.id||start.seat!==view?.seat)return;
+      const animations=[];
+      for(const n of $$('.stone:not([data-zone="market"])')){
+        const from=start.rects.get(n.dataset.id),item=$('.ceramic',n);
+        if(!from||!item?.animate)continue;
+        const to=item.getBoundingClientRect(),dx=from.x-to.x,dy=from.y-to.y;
+        if(Math.hypot(dx,dy)<1||to.bottom<0||to.top>innerHeight)continue;
+        animations.push([item,dx,dy]);
+      }
+      for(const [item,x,y] of animations){
+        item.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate(0,0)'}],
+          {duration:Math.abs(x)+Math.abs(y)<18?140:275,easing:'cubic-bezier(.15,.83,.25,1.04)'});
+      }
+    });
+  }
+  return {remember,settle};
+})();

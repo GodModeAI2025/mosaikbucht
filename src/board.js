@@ -42,7 +42,7 @@ function statusText(){
   return v.turn===view.seat?'Du bist am Zug':p.name+' ist am Zug';
 }
 function describe(log,verbose=false){
-  if(!log)return 'Gemeinsam bis 15 Muscheln oder einer leeren Hand.';
+  if(!log)return 'Sammle 15 Muscheln oder leere deine Hand.';
   const who=view.players[log.seat].name;
   if(log.type==='market')return who+' · '+Bay.label(log.tile)+' vom Markt';
   if(log.type==='bag')return who+' · Ein Stein aus dem Beutel';
@@ -110,8 +110,8 @@ function rackControls(on) {
     room.sending?'Dein Zug wird übermittelt.':!on?'Warte, bis du wieder am Zug bist.':
     busy?'Suche einen passenden Zug …':
     c?stones(c)+' markiert. Wähle „Neu auslegen“ oder ein + am Tisch.':
-    tip?.type==='bag'?'Tipp: Zieh verdeckt aus dem Beutel.':
-    tip?.type==='market'?'Tipp: Nimm '+Bay.label(tip.tile)+' vom Markt.':
+    tip?.type==='bag'?'Tipp · Zieh verdeckt aus dem Beutel.':
+    tip?.type==='market'?'Tipp · Nimm '+Bay.label(tip.tile)+' vom Markt.':
     tip?.type==='pass'?'Kein Vorschlag gefunden. Du kannst passen.':
     status?.ok?(tip?'Vorschlag · ':'')+'+'+shells(status.gain)+(status.bonus?' inkl. Windbonus':'')+' · Bestätige deinen Zug.':
     status?.why||(!v.left&&!v.market.length?'Vorrat leer. Lege aus oder passe.':'Wähle Steine aus oder ziehe einen. Ziehen beendet deinen Zug.');
@@ -175,6 +175,7 @@ function restoredDraft(v){
   return {...structuredClone(d),selected:d.selected.filter(id=>allowed.has(id)),dirty:JSON.stringify(d.rows)!==JSON.stringify(v.table)};
 }
 function redrawBoard(){
+  const movement=Motion.remember();
   const v=view.state,on=isTurn();
   const canDraw=on&&!edit?.dirty;
   const last=v.log.at(-1);
@@ -182,7 +183,7 @@ function redrawBoard(){
   const reason=blocked?room.connecting?'Die Verbindung wird wiederhergestellt.':view.players.filter(p=>!p.online).map(p=>p.name).join(', ')+' offline. Dein Entwurf bleibt erhalten.':'';
   const position=`<div class="turnline">
     <div><h1 data-topic tabindex="-1">${esc(statusText())}</h1>
-      <p>${blocked?esc(reason):last?esc(describe(last)):'Reihe oder Gruppe bilden. Für 15 Muscheln oder eine leere Hand gibt es den Sieg.'}</p>
+      <p>${blocked?esc(reason):last?esc(describe(last)):'Leere deine Hand oder sammle 15 Muscheln.'}</p>
     </div>
     ${blocked?button('room',room.host?'Plätze verwalten':'Verbindung','secondary'):v.win?button('score','Zum Ergebnis','primary'):wind()}
   </div>`;
@@ -194,6 +195,7 @@ function redrawBoard(){
     </div>`;
   const top=`<div class="board">${scoreLine()}${position}${row}${v.win?'':rackControls(on)}</div>`;
   swap('playing',top);
+  Motion.settle(movement);
 }
 function renderRoom() {
   if(!room)return;
@@ -221,7 +223,7 @@ function renderRoom() {
   if(!room.guest&&!room.paused&&!room.obscured&&!v.win&&view.players[v.turn].bot)scheduleBot(v.turn);
 }
 function historySheet(){
-  const logs=view.state.log.toReversed();
+  const logs=view.state.log.slice().reverse();
   showModal('history','Zugverlauf',logs.length?`<ol class="journal">${logs.map(l=>
     `<li><span>${l.step}</span><div>${esc(describe(l,true))}</div></li>`).join('')}</ol>`:
     '<p>Sobald der erste Zug beendet ist, erscheint er hier.</p>');
