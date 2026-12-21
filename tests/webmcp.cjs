@@ -30,10 +30,14 @@ async function run(){
     await click(pg,'solo');await ready(pg,'.rack');await ask(pg,'Partie',1,1);
     await click(pg,'tile');await click(pg,'newRow');await ask(pg,'Partie',1,1);
     await click(pg,'leave');await click(pg,'confirm');await ready(pg,a('solo'));
+    await click(pg,'couch');await pg.getByRole('radio',{name:'1 Person',exact:true}).click();
+    await pg.fill('#soloName','Prüfperson');await pg.locator('#couch-form [type=submit]').click();
+    await ready(pg,'.rack');await ask(pg,'Partie',1,1);
+    await click(pg,'leave');await click(pg,'confirm');await ready(pg,a('solo'));
     await click(pg,'couch');await pg.fill('#player0','Prüfperson');await pg.locator('#couch-form [type=submit]').click();
     await ready(pg,'.handover');await ask(pg,'Partie',2,1);
     await click(pg,'reveal');await click(pg,'drawBag');await ready(pg,'.handover');await ask(pg,'Partie',2,2);
-    assert.deepEqual(issues,[]);console.log(b.version(),'5 Ausführungen über document.modelContext, keine privaten Angaben');
+    assert.deepEqual(issues,[]);console.log(b.version(),'6 Ausführungen über document.modelContext, keine privaten Angaben');
   }finally{await b.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>out('webmcp'));

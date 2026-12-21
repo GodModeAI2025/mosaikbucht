@@ -8,14 +8,31 @@ async function run(){
   for(const name of engines){
     const b=await launch(name);
     try{
-      for(const width of widths){
-        const label=name+'-'+width;
+      for(const named of [false,true])for(const width of widths){
+        const label=name+'-'+width+(named?'-name':'-direkt');
         const ctx=await b.newContext(params(width,width<380?640:900,width===390?'dark':'light',width<=610,width!==390));
         const pg=await open(ctx);
         try{
           if(process.env.WITHOUT_WORKERS)await pg.evaluate(()=>{window.Worker=undefined});
           await click(pg,'more');await click(pg,'tempo','','#sheet');await click(pg,'close','','#sheet');
-          await click(pg,'solo');await ready(pg,'.rack');
+          if(named){
+            await click(pg,'couch');
+            const one=pg.getByRole('radio',{name:'1 Person',exact:true});
+            if(width<=610)await one.tap();
+            else await one.click();
+            await pg.getByLabel('Dein Name',{exact:true}).fill('Lina');
+            const start=pg.getByRole('button',{name:'Partie starten',exact:true});
+            if(width<=610)await start.tap();
+            else await start.click();
+          }else await click(pg,'solo');
+          await ready(pg,'.rack');
+          const players=await pg.evaluate(()=>view.players);
+          assert.ok(await pg.evaluate(()=>isTurn()&&room.r.mode==='solo'&&!room.network&&!room.privacy));
+          assert.equal(players[0].name,named?'Lina':'Du');
+          assert.deepEqual(players.map(p=>p.bot),[false,true,true,true]);
+          assert.equal(new Set(players.map(p=>p.name)).size,4);
+          assert.equal(await pg.locator('.scoreline .identity').filter({hasText:'Computer'}).count(),3);
+          report('Solostart',{label,players:players.map(p=>p.name)});
           let moves=0,biggest=0;
           while(moves++<56){
             await pg.waitForFunction(()=>view?.state?.win||isTurn(),null,{timeout:26000});
@@ -30,6 +47,7 @@ async function run(){
               await click(pg,'rematch');
               await rotation(pg,3,2);
               assert.ok(await pg.evaluate(()=>view.state.start===1&&Bay.valid(room.table.state)));
+              assert.deepEqual(await pg.evaluate(()=>view.players),players);
               report('Ganze Partie',{label,moves,steps:data.step,reason:data.win.why,rank:data.win.seats,biggest,noWorkers:!!process.env.WITHOUT_WORKERS});
               console.log(label,data.step,data.win.why,'revanche OK');
               break;

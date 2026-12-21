@@ -40,6 +40,10 @@ async function run(){
             await ready(pg,'#sheet[open]');
             if(k==='check')await pg.waitForFunction(()=>!document.getElementById('storageProbe'));
             await look(k);
+            if(k==='couch'){
+              await pg.getByRole('radio',{name:'1 Person',exact:true}).click();
+              await look('solo-name');
+            }
             if(k==='sources'){
               await pg.locator('#sheet details summary').first().click();await look('quellen');
               await pg.locator('#sheet details summary').first().click();
