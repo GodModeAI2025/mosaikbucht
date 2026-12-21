@@ -12,8 +12,9 @@ async function after(pg,k){
   assert.equal(await pg.evaluate(()=>document.activeElement?.dataset.do),k);
 }
 async function landing(pg,label){
-  const first=await pg.locator(a('solo')).ariaSnapshot();
-  assert.match(first,/Sofort spielen/);
+  const solo=pg.getByRole('button',{name:'Alleine gegen drei Computer',exact:true});
+  assert.equal(await solo.getAttribute('data-do'),'solo');
+  assert.equal((await solo.innerText()).trim(),'Alleine gegen drei Computer');
   const reduce=await pg.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(!reduce){
     await pg.waitForTimeout(730);
@@ -112,6 +113,9 @@ async function project(pg,loc,expected){
   await next.close();await pg.bringToFront();report('Ziel geöffnet',{expected});
 }
 async function fileCopy(b,pg,label){
+  await click(pg,'couch');await pg.getByRole('radio',{name:'1 Person',exact:true}).click();
+  await pg.fill('#soloName','SoloProbe137');await pg.locator('#couch-form [type=submit]').click();
+  await ready(pg,'.rack');await click(pg,'leave');await sel(pg,'confirm');await ready(pg,a('solo'));
   await click(pg,'couch');await pg.fill('#player0','PrivatProbe137');await pg.locator('#couch-form [type=submit]').click();
   await ready(pg,'.handover');await click(pg,'reveal');await click(pg,'tile');await click(pg,'newRow','[data-drop="new"]');
   assert.ok(await pg.evaluate(()=>edit.dirty));
@@ -121,7 +125,8 @@ async function fileCopy(b,pg,label){
   assert.equal(download.suggestedFilename(),'Mosaikbucht.html');
   const dest=path.join(proof,label+'-offline.html');await download.saveAs(dest);
   const body=fs.readFileSync(dest,'utf8');
-  assert.ok(!body.includes('PrivatProbe137'));assert.ok(!body.includes(await pg.evaluate(()=>room.r.id)));
+  assert.ok(!body.includes('SoloProbe137'));assert.ok(!body.includes('PrivatProbe137'));
+  assert.ok(!body.includes(await pg.evaluate(()=>room.r.id)));
   const ctx=await b.newContext(params(390,844,'dark',true,true));
   try{
     await ctx.setOffline(true);

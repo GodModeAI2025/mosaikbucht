@@ -6,8 +6,8 @@ Ein Zahlensteinspiel für einen Tisch mit vier Plätzen. Sammle 15 Muscheln oder
 
 ## Anfangen
 
-- **Sofort spielen** startet eine Partie mit drei Computergegnern.
-- **An einem Gerät spielen** öffnet die Namenswahl für zwei bis vier Personen. Ihr gebt das Gerät jeweils verdeckt weiter.
+- **Alleine gegen drei Computer** startet sofort. Du spielst als „Du“ und machst den ersten Zug. Die drei Computer spielen automatisch.
+- **An einem Gerät spielen** öffnet die Namenswahl für eine bis vier Personen. Wähle **1 Person**, um mit deinem eigenen Namen gegen drei Computer zu spielen. Ab zwei Personen gebt ihr das Gerät nach jedem Zug weiter. Die nächste Hand bleibt bis zur Übergabe verdeckt.
 - **Einladen** erstellt einen Tisch im Netz. Schicke deinen Gästen den Link oder den Raumcode oder zeige den QR-Code. Sobald mindestens ein Gast da ist, kannst du starten. Bis zu drei Gäste sind möglich. Jeder Platz, der beim Start frei ist, geht an den Computer.
 - **Beitreten** akzeptiert den Raumcode oder den vollständigen Link. Der Host muss die Seite offen lassen. Die Direktverbindung braucht WebRTC. Für eingeschränkte Netze lässt sich vor der Einladung ein Relay-Raum auswählen. Bleiben Gäste im Warteraum hängen, wählt der Host **Auf Relay wechseln** und teilt den neuen Link. Während einer unterbrochenen Partie ist das auch unter **Plätze und Verbindung** möglich. Wer bereits mitgespielt hat, öffnet den neuen Link im selben Profil und wählt den eigenen gespeicherten Platz. Die Partie bleibt erhalten.
 

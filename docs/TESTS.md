@@ -1,5 +1,19 @@
 # Welche Spielfälle sind geprüft?
 
+## Alleine gegen drei Computer
+
+Stand vom 21. Dezember 2026. Die neue `index.html` hat 1.921.845 Bytes und die SHA-256-Prüfsumme `cb99afa6752d74b08d849ff82521f6b7c6b3c6c4b97eab75a46c7c507e076014`.
+
+- **Beide Einstiege.** `node tests/solo.cjs` spielte in Chromium 161 und WebKit 27.2 bei 320, 390 und 1.440 Pixeln je eine Partie über den Direktstart und eine über **An einem Gerät spielen → 1 Person**. In allen zwölf Partien spielten drei Computer mit. In der Revanche blieb die Besetzung gleich und der Startplatz wechselte. Zwei weitere Partien liefen in Chromium ohne Web Worker.
+- **Eigener Name.** `node tests/interaction.cjs` prüfte die Auswahl per Tastatur oder Touch und das Fortsetzen nach einem vollständigen Umlauf. Bei „Lina“ wechselte der gleichnamige Computer auf einen freien Namen. Die Namensfelder für gemeinsame Partien blieben erhalten. Bei zwei bis vier Menschen funktionierte die verdeckte Übergabe in allen 18 Fällen.
+- **Offline.** Sechs über die Oberfläche geladene HTML-Dateien enthielten weder den eingegebenen Solo-Namen noch den Namen der gemeinsamen Runde. `node tests/utilities.cjs` öffnete sie ohne Netz in frischen Profilen. Die Austeilung 170 prüft dabei den regulären Sieg im dritten Zug. Für die Wiederaufnahme nutzt der Test die noch laufende Partie mit Austeilung 137.
+- **Darstellung und Bedienung.** `node tests/quality.cjs` prüfte 264 Ansichten einschließlich der Namenswahl. Die ausgewählten axe-Regeln meldeten keine Verstöße. Für die automatische Prüfung offene Fragen zu Beschriftungen und Kontrast wurden zusätzlich mit `tests/names.cjs` und `tests/contrast.cjs` untersucht. Die Fenstergrößen und Touch-Eingaben wurden im Browser simuliert.
+- **WebMCP.** Chrome 159 und Chromium 161 lieferten über die experimentelle Browser-API bei beiden Solo-Einstiegen eine Person und drei Computer. Die sechs Abfragen je Browser ließen den Spielstand unverändert und enthielten keine Namen.
+
+Die folgenden Ergebnisse zu Netzwerkpartien und weiteren Funktionen beziehen sich auf die frühere Fassung. Der Solo-Nachtest erforderte keine Verbindung zu anderen Spielgeräten.
+
+## Frühere Fassung
+
 Stand vom 21. Dezember 2026 für [die getesteten Quellen](https://github.com/GodModeAI2025/mosaikbucht/tree/066b98bdf8d0b56a53834b02fdf3f0b145b00322). Der Prüfstand entstand mit `git archive` und einer frischen Installation der im Lockfile festgelegten Testwerkzeuge. Die Spielseite braucht zur Laufzeit keine npm-Installation.
 
 **Spielseite** · `index.html` hat 1.921.011 Bytes und die SHA-256-Prüfsumme `3ddfbefe23e16cb9cedef1ba981ec375babe91f09c3440f887c6530d6363c05d`.

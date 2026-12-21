@@ -1,6 +1,6 @@
 'use strict';
-const {rotation}=require('./rotation.cjs');
-// A known draw is used solely for placement exercises. The UI, storage and
+const {prepare,rotation}=require('./rotation.cjs');
+// Known draws are used for placement and resume exercises. The UI, storage and
 // turn pipeline are the release build. Whole games use unmodified randomness.
 const {assert,fs,path,url,proof,launch,params,open,click,a,ready,snap,viewport,report,controls,issues,clean,out}=require('./base.cjs');
 const engines=(process.env.ENGINES||'chromium,webkit').split(',');
@@ -182,12 +182,52 @@ async function run(){
 const logCount=()=>require('./base.cjs').log.length;
 run().catch(e=>{console.error(e.message);process.exitCode=1}).finally(()=>out('interaction'));
 async function couch(pg,label,touch){
+  await click(pg,'couch');await ready(pg,'#couch-form');
+  const option=n=>pg.getByRole('radio',{name:n===1?'1 Person':n+' Personen',exact:true});
+  assert.ok(await option(2).isChecked());
+  const original=await pg.locator('#player0').inputValue();
+  await pg.fill('#player1','Lina');
+  if(touch)await option(1).tap();
+  else await option(2).press('ArrowLeft');
+  assert.ok(await option(1).isChecked());
+  assert.equal(await pg.locator('.name-grid input:enabled').count(),1);
+  assert.equal(await pg.locator('.name-grid input:visible').count(),1);
+  assert.ok(await pg.locator('#passDevice').isHidden());
+  await ready(pg,'#botCount','alleine gegen drei Computer');
+  const name=pg.getByLabel('Dein Name',{exact:true});
+  const submit=()=>actual(pg.locator('#couch-form button[type=submit]'),touch);
+  await name.fill('   ');await submit();await ready(pg,'#inside','Gib deinen Namen ein');
+  await name.fill('Lina');
+  await actual(option(2),touch);
+  assert.equal(await pg.locator('#player0').inputValue(),original);
+  assert.equal(await pg.locator('#player1').inputValue(),'Lina');
+  assert.ok(await pg.locator('#passDevice').isVisible());
+  await actual(option(1),touch);
+  assert.equal(await name.inputValue(),'Lina');
+  // The hidden second seat may share the name. The first bot must find another.
+  await prepare(pg,137);await submit();await ready(pg,'.rack');
+  await check(pg,{seat:0,turn:0,step:0,sizes:[10,10,10,10]});
+  await click(pg,'drawBag');const first=await rotation(pg);
+  assert.equal(first.steps,4);assert.ok(!first.win&&!first.curtain);
+  await waitSave(pg);
+  const saved=()=>pg.evaluate(()=>({mode:room.r.mode,players:view.players,state:view.state}));
+  const before=await saved();
+  assert.equal(before.mode,'solo');assert.equal(before.players[0].name,'Lina');
+  await pg.reload();await ready(pg,a('resume'));await click(pg,'resume');await ready(pg,'.rack');
+  assert.deepEqual(await saved(),before);
+  assert.ok(await pg.evaluate(()=>isTurn()&&!room.network&&!room.privacy));
+  report('Solo mit Namen fortgesetzt',{label,turns:first.steps,computers:3});
+  await ending(pg);
   for(const n of [2,3,4]){
     await click(pg,'couch');await ready(pg,'#couch-form');
-    await actual(pg.locator('.seg label').nth(n-2),touch);
+    if(n===2){
+      assert.equal(await pg.locator('#player0').inputValue(),original);
+      await actual(option(1),touch);
+      assert.equal(await name.inputValue(),'Lina');
+    }
+    await actual(option(n),touch);
     assert.equal(await pg.locator('.name-grid input:visible').count(),n);
     assert.equal(await pg.locator('#botCount').innerText(),['Zwei Computer spielen mit.','Ein Computer spielt mit.','Alle vier Plätze sind besetzt.'][n-2]);
-    const submit=()=>actual(pg.locator('#couch-form button[type=submit]'),touch);
     if(n===2){
       await pg.fill('#player0','Anne');await pg.fill('#player1','ANNE');
       await submit();await ready(pg,'#inside','eigenen Namen');
@@ -216,7 +256,7 @@ async function couch(pg,label,touch){
     await ending(pg);
   }
   await click(pg,'shelf');
-  assert.equal(await pg.locator('.save-row').count(),3);
-  assert.equal(new Set(await pg.locator(a('erase')).evaluateAll(nodes=>nodes.map(e=>e.getAttribute('aria-label')))).size,3);
+  assert.equal(await pg.locator('.save-row').count(),4);
+  assert.equal(new Set(await pg.locator(a('erase')).evaluateAll(nodes=>nodes.map(e=>e.getAttribute('aria-label')))).size,4);
   await escape(pg,'shelf');
 }

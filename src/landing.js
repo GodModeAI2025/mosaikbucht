@@ -16,7 +16,7 @@ function drawWelcome(){
       <p class="hook">Bilde Reihen und Gruppen. Wer zuerst 15&nbsp;Muscheln sammelt oder alle Steine ablegt, gewinnt.</p>
       <div class="launch">
         ${last?button('resume',icon('history')+'Partie fortsetzen'+icon('chevron'),'resume-go',`data-id="${last.id}"`):''}
-        ${button('solo','<span>Sofort spielen</span>'+icon('go',24),'primary start','aria-description="Gegen drei Computer spielen"')}
+        ${button('solo','<span>Alleine gegen drei Computer</span>'+icon('go',24),'primary start')}
         <div class="pair">
           ${button('host',icon('invite')+'Einladen','secondary')}
           ${button('guest',icon('join')+'Beitreten','secondary')}
@@ -31,31 +31,41 @@ async function welcome(){
   saves=await Shelf.list();
   if(!room&&saveEpoch===epoch)drawWelcome();
 }
-actions.solo=()=>enter(Room.record('solo',['Du']));
+const startLocal=names=>enter(Room.record(names.length===1?'solo':'couch',names));
+actions.solo=()=>startLocal(['Du']);
 actions.couch=()=>{
   const entry=i=>field('Platz '+(i+1),'player'+i,Shelf.setting('person'+i)||['Jona','Luca','Alex','Kai'][i]);
   showModal('couch','An einem Gerät',`<form id="couch-form" class="stack">
-    <p>Wie viele Personen spielen mit? Gebt das Gerät nach jedem Zug weiter. Die nächste Hand bleibt bis zur Übergabe verdeckt.</p>
+    <p>Wie viele Personen spielen mit?</p>
     <fieldset class="seg"><legend class="sr">Anzahl Personen</legend>
-     ${[2,3,4].map(n=>`<label><input type="radio" name="count" value="${n}" ${n===2?'checked':''}><span>${n} Personen</span></label>`).join('')}</fieldset>
-    <div class="name-grid">${Bay.seats.map(i=>entry(i)).join('')}</div>
-    <p class="hint" id="botCount" role="status"></p><button class="primary" type="submit">Partie starten ${icon('go')}</button>
+     ${[1,2,3,4].map(n=>`<label><input type="radio" name="count" value="${n}" ${n===2?'checked':''}><span>${n} ${n===1?'Person':'Personen'}</span></label>`).join('')}</fieldset>
+    <p class="hint" id="botCount" role="status"></p>
+    <div class="name-grid">
+      ${field('Dein Name','soloName',Shelf.setting('soloName')||'Du')}
+      ${Bay.seats.map(i=>entry(i)).join('')}
+    </div>
+    <p class="hint" id="passDevice">Gebt das Gerät nach jedem Zug weiter. Die nächste Hand bleibt bis zur Übergabe verdeckt.</p>
+    <button class="primary" type="submit">Partie starten ${icon('go')}</button>
     <small>Die Namen und die Partie bleiben auf diesem Gerät.</small></form>`);
-  $('#couch-form').onchange=updateCount;updateCount();
+  $('#couch-form').oninput=()=>$('#inside').hidden=true;
+  $('#couch-form .seg').onchange=updateCount;updateCount();
 };
 function updateCount(){
-  const count=Number($('#couch-form').elements.count.value);
-  for(const i of Bay.seats){
-    const input=$('#player'+i);
-    input.disabled=i>=count;input.closest('label').hidden=input.disabled;
-  }
-  $('#botCount').textContent=['Zwei Computer spielen mit.','Ein Computer spielt mit.','Alle vier Plätze sind besetzt.'][count-2];
+  const fields=$('#couch-form').elements,count=Number(fields.count.value);
+  const showName=(input,show)=>{
+    input.disabled=!show;input.closest('label').hidden=!show;
+  };
+  showName(fields.soloName,count===1);
+  for(const i of Bay.seats)showName(fields['player'+i],count>1&&i<count);
+  $('#passDevice').hidden=count===1;
+  $('#botCount').textContent=['Du spielst alleine gegen drei Computer.','Zwei Computer spielen mit.','Ein Computer spielt mit.','Alle vier Plätze sind besetzt.'][count-1];
 }
 forms['couch-form']=f=>{
-  const ns=Bay.seats.slice(0,Number(f.elements.count.value)).map(i=>Table.name($('#player'+i).value));
+  const ns=$$('.name-grid input:enabled',f).map(input=>Table.name(input.value));
+  if(ns.length===1&&!ns[0])return notify('Gib deinen Namen ein.',true);
   if(ns.some(n=>!n)||ns.some((n,i)=>ns.slice(0,i).some(m=>Table.eq(n,m))))return notify('Jeder Platz braucht einen eigenen Namen.',true);
-  ns.forEach((n,i)=>Shelf.set('person'+i,n));
-  return enter(Room.record('couch',ns));
+  ns.forEach((n,i)=>Shelf.set(ns.length===1?'soloName':'person'+i,n));
+  return startLocal(ns);
 };
 function available(relay){
   return !!(isSecureContext&&globalThis.crypto?.subtle&&(relay?relayOK():directOK()));
