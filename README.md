@@ -2,6 +2,8 @@
 
 [Spielen](https://godmodeai2025.github.io/mosaikbucht/) · [Regeln](#spielregeln) · [Verbindung und Speicherung](docs/ARCHITEKTUR.md) · [Quellen und Lizenzen](docs/QUELLEN.md) · [Prüfung](docs/TESTS.md)
 
+[**Spielszene als GIF** · 6,6 s](bilder/spiel.gif) · [Vorher und nachher](PROMPT.md#bildvergleich) · [Steuerung](PROMPT.md#bedienung) · [Architektur](docs/ARCHITEKTUR.md)
+
 Ein Zahlensteinspiel für einen Tisch mit vier Plätzen. Sammle 15 Muscheln oder leere deine Hand. Der offene Markt bietet drei Alternativen zum verdeckten Ziehen. Der Wind wechselt in jeder Runde und belohnt ein bestimmtes Symbol.
 
 ## Anfangen
@@ -30,7 +32,7 @@ Ein Zahlensteinspiel für einen Tisch mit vier Plätzen. Sammle 15 Muscheln oder
 
 ## Bedienung
 
-Nutze Tab und Umschalt-Tab für die Navigation sowie Leertaste oder Eingabe für die Auswahl. Escape schließt Dialoge oder hebt die Auswahl auf. ⌘Z bzw. Strg+Z nimmt einen Entwurfsschritt zurück, mit Umschalt dazu wird er wiederholt. Jeder Farbton hat sein eigenes Symbol. Das Menü enthält Partien, Speicherhinweise und die Geschwindigkeit der Computerzüge. Der Browsertest prüft Funktionen lokal. Unter **WebMCP** findest du die Beschreibung der freiwilligen Spielstandsabfrage.
+Mit den Pfeiltasten wechselst du innerhalb deiner Hand oder auf dem Tisch den Stein. Pos1 und Ende springen zum ersten oder letzten Stein. Nutze Tab und Umschalt-Tab für die Navigation sowie Leertaste oder Eingabe für die Auswahl. Umschalt + Eingabe legt die Auswahl als neue Kombination aus. Beim Ziehen bedeutet ein Haken, dass die Kombination am Ziel passt. Escape schließt Dialoge oder hebt die Auswahl auf. ⌘Z bzw. Strg+Z nimmt einen Entwurfsschritt zurück, mit Umschalt dazu wird er wiederholt. Jeder Farbton hat sein eigenes Symbol. Das Menü enthält Partien, Speicherhinweise und die Geschwindigkeit der Computerzüge. Der Browsertest prüft Funktionen lokal. Unter **WebMCP** findest du die Beschreibung der freiwilligen Spielstandsabfrage.
 
 ## Entwicklung
 

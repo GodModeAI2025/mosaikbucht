@@ -129,7 +129,7 @@ actions.rules=()=>{
       <div><h3>Gruppe</h3>${example([6,16,36])}
       <p>Drei oder vier gleiche Zahlen mit jeweils verschiedenen Symbolen.</p></div></div>
     <h3>Wenn du am Zug bist</h3>
-    <ol><li>Tippe die passenden Steine an. Wähle <strong>Neu auslegen</strong> oder das <strong>+</strong> an einer Kombination. Du kannst die Auswahl auch dorthin ziehen.</li>
+    <ol><li>Tippe die passenden Steine an. Wähle <strong>Neu auslegen</strong> oder das <strong>+</strong> an einer Kombination. Du kannst die Auswahl auch dorthin ziehen. Ein Haken zeigt eine passende Reihe oder Gruppe am Ziel. Du kannst unvollständige Reihen im Entwurf ergänzen.</li>
       <li>Du darfst alle Kombinationen umbauen. Jeder bisherige Tischstein bleibt auf dem Tisch. Lege mindestens einen eigenen Stein dazu.</li>
       <li>Bestätige mit <strong>Zug beenden</strong>. Jede Kombination muss stimmen. Die gebogenen Pfeile nehmen Änderungen zurück oder wiederholen sie.</li></ol>
     <p><strong>Oder ziehen.</strong> Nimm einen offenen Stein vom Markt oder ziehe verdeckt aus dem Beutel. Damit ist dein Zug beendet. Solange noch Steine im Beutel sind, füllt sich der Markt wieder auf.</p>
@@ -139,6 +139,7 @@ actions.rules=()=>{
     <p>Ein Stern ersetzt einen fehlenden Stein. Pro Kombination ist ein Stern erlaubt. Er zählt eine Muschel und bringt keinen Windbonus. Nach einem Umbau kann er eine andere Zahl oder ein anderes Symbol ersetzen.</p>
     <details><summary>Woraus besteht das Spiel?</summary><p>Es gibt die Zahlen 1 bis 10 in vier Symbolen, jeweils doppelt. Dazu kommen vier Sterne. Von den 84 Steinen gehen je zehn auf die Hände und drei in den Markt. Der Beutel enthält die übrigen 41.</p><p>Im ersten Spiel beginnt Platz 1. Bei jeder Revanche startet der nächste Platz. Wenn deine erste Ablage nicht passt, kannst du sie auch ohne Mindestpunktzahl umstellen.</p></details>
     <details><summary>Was passiert bei leerem Vorrat?</summary><p>Wenn Beutel und Markt leer sind, darfst du passen. Passen alle vier nacheinander, gewinnen die meisten Muscheln. Bei Gleichstand entscheidet die kleinere Hand. Bleibt es gleich, teilt ihr euch den Sieg.</p></details>
+    <details><summary>Wie spiele ich mit der Tastatur?</summary><p>Wechsle mit Tab zwischen den Tasten. Die Pfeile bewegen den Fokus zwischen Steinen. Pos1 und Ende springen an den Rand. Leertaste oder Enter markieren einen Stein. Umschalt + Enter legt die Auswahl als neue Kombination aus. Esc bricht das Ziehen ab oder hebt die Auswahl auf. Mit Strg + Z oder ⌘ + Z machst du den letzten Schritt rückgängig.</p></details>
     <details><summary>Wie helfe ich mir beim Spielen?</summary><p>Die Taste „Tipp“ macht einen Vorschlag. Für größere Umbauten kannst du bessere Züge finden. Wähle „Zur Hand“, um markierte eigene Steine vom Tisch zurückzunehmen. Markiere für die Tastatur mit Tab und Leertaste. Escape hebt eine Auswahl auf. Mit ⌘Z oder Strg+Z machst du eine Änderung rückgängig, mit der Umschalttaste dazu wiederholst du sie.</p></details>
     ${button('close','Verstanden','primary')}</div>`,{wide:true});
 };

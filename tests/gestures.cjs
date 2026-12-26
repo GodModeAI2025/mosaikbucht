@@ -22,6 +22,8 @@ async function drag(pg,from,to,ctx,touch){
   }
   await pg.waitForFunction(()=>drag?.live&&!document.querySelector('#ghost').hidden);
   assert.ok(await pg.evaluate(()=>!document.querySelector('#ghost').hidden));
+  assert.ok(await pg.evaluate(()=>document.querySelector('#ghost .ceramic').outerHTML===drag.node.querySelector('.ceramic').outerHTML));
+  assert.ok(await pg.locator('#ghost').getAttribute('data-hint'));
   if(touch){await touchAt('touchEnd');await pointer.detach()}
   else await pg.mouse.up();
   await pg.waitForFunction(()=>document.querySelector('#ghost').hidden&&!drag);
@@ -33,12 +35,23 @@ async function runDrag(b,engine,touch){
   try{
     const pg=await open(ctx);await click(pg,'solo');await ready(pg,'.rack');
     const [x,y,z]=await pg.evaluate(()=>view.state.hand);
+    const hand=pg.locator('.hand [data-do="tile"]');
+    await hand.first().focus();
+    await pg.keyboard.press('ArrowRight');
+    assert.equal(await pg.evaluate(()=>document.activeElement?.dataset.id),await hand.nth(1).getAttribute('data-id'));
+    await pg.keyboard.press('End');
+    assert.equal(await pg.evaluate(()=>document.activeElement?.dataset.id),await hand.last().getAttribute('data-id'));
+    await pg.keyboard.press('Home');await pg.keyboard.press('Space');await pg.keyboard.press('Shift+Enter');
+    assert.equal(await pg.evaluate(()=>edit.rows.flat().length),1);
+    await pg.keyboard.press('Control+z');
+    assert.ok(await pg.evaluate(()=>!edit.dirty&&!edit.rows.length));
+    await pg.evaluate(()=>scrollTo(0,0));
     await drag(pg,tile(x),'.board-rows',ctx,touch);
     assert.deepEqual(await pg.evaluate(()=>edit.rows),[[x]]);
     await click(pg,'tile','[data-id="'+y+'"]'); // next press must not be swallowed
     assert.deepEqual(await pg.evaluate(()=>edit.selected),[y]);
     await click(pg,'tile','[data-id="'+z+'"]');
-    await drag(pg,tile(y),tile(x),ctx,touch);
+    await drag(pg,tile(z),tile(x),ctx,touch);
     assert.deepEqual(await pg.evaluate(()=>edit.rows[0].slice().sort()),[x,y,z].sort());
     await drag(pg,tile(x),'.hand',ctx,touch);
     assert.ok(await pg.evaluate(x=>!edit.rows.flat().includes(x),x));

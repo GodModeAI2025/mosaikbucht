@@ -30,3 +30,15 @@ Die optionale Abfrage `get_game_status` ist nur lesend. Bei verfügbarer und akz
 ## Umsetzung
 
 Die Funktionen in `src/rules.js` und `src/table.js` sind unabhängig von der Oberfläche. `src/wire.js` übernimmt die verschlüsselte Direkt- bzw. Relay-Verbindung. `src/session.js` verwaltet die Rollen und veröffentlicht getrennte Ansichten. `src/shelf.js` koordiniert die lokalen Sicherungen. Canvas und WebGL 2 sind optional für die Lichtspiegelung. Alle Spielaktionen erfolgen mit nativen HTML-Schaltflächen. Web Audio erzeugt die Klänge beim Spielen.
+
+## Grafik und Steuerung · 26. Dezember 2026
+
+Der bearbeitbare Entwurf und der bestätigte Spielstand bleiben getrennt. Die Vorschau benutzt die vorhandene Regelprüfung für Gruppen und Reihen. Die deckende Grundfarbe der Steine bleibt auch bei transparenten Lichtreflexen erhalten.
+
+Der Haken beim Ziehen bewertet das aktuelle Ziel. Der Entwurf darf vorübergehend unvollständig sein. Erst die Zugprüfung bewertet den gesamten Tisch.
+
+Die Umsetzung liegt in [`src/controls.js`](../src/controls.js), [`src/board.js`](../src/board.js), [`src/style.css`](../src/style.css).
+
+Die [Vergleichsbilder und die Prüfschritte](../PROMPT.md#bildvergleich) gehören zur Dokumentation. Das Spiel lädt das GIF nie. Die Tests öffneten die HTML-Datei lokal und über HTTP in Chromium, Firefox und WebKit. Die schmale Ansicht ist eine Simulation.
+
+Die Hinweise aus [Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) und [GameDev Skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) wurden für die Reihenfolge der Prüfung genutzt. Erst eine Spielaktion ausführen, dann Eingabe und Rückmeldung getrennt beurteilen. Die vorhandenen Browserprüfungen übernehmen die Wiederholung. Dafür braucht die Spielseite keinen zusätzlichen Dienst.

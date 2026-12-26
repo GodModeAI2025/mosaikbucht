@@ -156,10 +156,18 @@ main:focus,[tabindex="-1"]:focus{outline:none}
 .stone,.bag{padding:0;display:grid;place-items:center;position:relative;flex-shrink:0;outline-offset:3px;border-radius:.63rem}
 .ceramic{
   border-radius:.59rem;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22rem;
-  color:var(--pigment);background:linear-gradient(148deg,#fffef7,#fff6e2 76%,#f7e6bf);border:1px solid #fff9ec;
-  box-shadow:inset 1px 2px 2px white,inset 0 -2px 4px #dca45327,0 1px #e6ca94,0 3px #be925e,0 5px 5px #072f4333;
+  color:var(--pigment);border:1px solid #fff9ec;
+  background:#fff5da linear-gradient(132deg,#fff 5%,#fffdf0 28%,#fff5d9 61%,#fffbef 65%,#f8e6bf);
+  text-shadow:0 1px 0 white;
+  box-shadow:inset 1px 2px 2px white,inset 0 -2px 4px #dca45327,0 1px #ecd4a7,0 3px #ab7444,0 4px #764625,0 6px 6px #041e3061;
   pointer-events:none;transition:translate .18s var(--slow),box-shadow .16s;user-select:none
 }
+.stone .ceramic:after,#ghost .ceramic:after{
+  content:"";position:absolute;inset:3px;border-radius:.39rem;
+  border:1px solid color-mix(in srgb,var(--pigment) 17%,transparent);
+  box-shadow:inset 0 1px 2px #64442022,0 1px #ffffffc4
+}
+.stone .ceramic>.icon{filter:drop-shadow(0 1px 0 white)}
 .ceramic b{
   display:block;font-family:Fraunces,Georgia,serif;letter-spacing:-.05em;line-height:.96;font-weight:675;
   font-size:calc(var(--tile-w)*.57);font-variant-numeric:lining-nums
@@ -188,6 +196,12 @@ button.stone:disabled .ceramic{filter:saturate(.55)}
 .dragging{user-select:none;cursor:grabbing}
 .lift{opacity:.42}
 .hot{outline:3px dashed var(--selected);outline-offset:-2px}
+.hot.fits{outline:3px solid #91f6cc;box-shadow:inset 0 0 0 5px #08725f}
+#ghost[data-hint]:after{content:attr(data-hint);position:absolute;bottom:calc(100% + 13px);padding:4px 8px;
+  left:50%;translate:-50%;font-size:13px;font-weight:700;white-space:nowrap;line-height:1.35;
+  border-radius:10px;background:#102936;color:#fff4d7;border:1px solid #ffe4a1}
+#ghost.low:after{top:calc(100% + 12px);bottom:auto}
+#ghost.fit:after{background:#005949;color:white;border-color:#94ffe1}
 [data-screen="playing"] #head,[data-screen="handover"] #head,[data-screen="finished"] #head,[data-screen="lobby"] #head{
   padding-top:max(.7rem,env(safe-area-inset-top));padding-bottom:.65rem;border-bottom:1px solid var(--edge);
   background:var(--panel)
@@ -234,7 +248,12 @@ body[data-screen="playing"] main{align-items:stretch}
 .playmat,.market,.rack{border-radius:1.37rem;padding:.95rem 1.15rem 1.25rem}
 .playmat{
   color:#fffdf1;--focus:#ffcd63;min-height:14rem;
-  background:radial-gradient(ellipse at 63% 10%,#14666b 0,transparent 72%),linear-gradient(120deg,#0c525c 0,#124b52 85%);
+  --felt:#124b52;
+  background:
+    repeating-linear-gradient(45deg,#d9f9e506 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(-45deg,#0628320b 0 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 52% 12%,#19827983 0,transparent 77%),
+    linear-gradient(120deg,#084856,var(--felt));
   box-shadow:inset 0 0 0 1px #103d4e,inset 0 3px 11px #072b4438,inset 0 0 0 6px #20585b,inset 0 0 0 7px #c3ebc949;
   display:flex;flex-direction:column;gap:.78rem;
 }
@@ -249,7 +268,7 @@ body[data-screen="playing"] main{align-items:stretch}
 .board-rows.blank{align-items:center;align-content:center;justify-content:center}
 .empty-table{display:grid;justify-items:center;text-align:center;gap:.4rem;font-size:.95rem}
 .empty-table>svg{color:#f8daa0}
-.meld{padding:.73rem .64rem .87rem;border-radius:1rem;background:#00242c4d;max-width:100%;min-width:0}
+.meld{box-shadow:inset 0 2px 6px #00000036,0 1px #ffffff21;padding:.73rem .64rem .87rem;border-radius:1rem;background:#00242c4d;max-width:100%;min-width:0}
 .strip,.hand,.supply,.example{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;row-gap:.96rem}
 .strip{gap:.44rem;row-gap:.81rem}
 .add-row{background:#ffffff14;border-radius:.62rem;border:1.5px dashed #d2e7d8;opacity:1}
@@ -414,7 +433,7 @@ pre{font-size:.85rem;max-height:45vh;overflow:auto;border:1px solid var(--edge);
   #coast>.dusk:not(circle){opacity:.82}
   .player.active .points,.player.active strong,.player.active .identity span{color:var(--inverse)}
   .bag{background:var(--soft);color:var(--ink)}
-  .playmat{background:linear-gradient(125deg,#0d4c51,#0b4046)}
+  .playmat{--felt:#0b373c}
   .showpiece{filter:brightness(.94)}
   #inside,#toast{color:#112f40;background:#fff2ce}
 }

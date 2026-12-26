@@ -25,6 +25,8 @@ document.addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{
   if(!e.repeat&&['Enter',' '].includes(e.key))Effects.arm();
   if(sheet.open||!room||e.isComposing)return;
+  if(drag&&e.key!=='Escape')return;
+  if(e.repeat&&['Enter',' '].includes(e.key)){e.preventDefault();return}
   if(e.key==='Escape'){
     if(drag){endDrag();e.preventDefault()}
     else if(edit?.selected.length){actions.unselect();e.preventDefault()}
@@ -32,7 +34,7 @@ document.addEventListener('keydown',e=>{
   }else if(isTurn()&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){
     e.preventDefault();
     e.shiftKey?actions.redo():actions.undo();
-  }
+  }else tileKey(e);
 });
 sheet.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
 let hitOutside=false;

@@ -87,7 +87,7 @@ function tableControls(on){
   const count=edit.selected.length;
   const onlyMine=count&&edit.selected.every(id=>view.state.hand.includes(id)&&edit.rows.some(r=>r.includes(id)));
   const parts=`<div class="table-tools">
-    ${button('newRow',icon('plus',18)+'Neu auslegen','compact pale','data-drop="new" '+disable(count?'':'Wähle zuerst Steine.'))}
+    ${button('newRow',icon('plus',18)+'Neu auslegen','compact pale','data-drop="new" aria-keyshortcuts="Shift+Enter" '+disable(count?'':'Wähle zuerst Steine.'))}
     ${button('sendBack',icon('hand',18)+'Zur Hand','compact pale','data-drop="hand" '+disable(onlyMine?'':'Wähle nur neu ausgelegte eigene Steine.'))}
   </div>`;
   return parts;
@@ -105,7 +105,7 @@ function boardRows(on) {
         ${result.ok?'':`<p>Nr. ${i+1} · ${result.why}</p>`}
       </section>`;
     }).join('') || `<div class="empty-table">${icon('boat',41)}
-      <p>${on?'Wähle drei oder mehr passende Steine.':'Hier entstehen Reihen und Gruppen.'}</p>
+      <p>${on?'Wähle mindestens drei passende Steine.':'Hier entstehen Reihen und Gruppen.'}</p>
       ${on&&edit.selected.length?button('newRow','Hier auslegen','compact pale','data-index="empty"'):on?button('hint','Ersten Zug zeigen','felt-link'):''}
     </div>`}
   </div>`;
@@ -120,7 +120,7 @@ function rackControls(on) {
   const hint=room.paused?'Die Verbindung muss zuerst wieder stehen.':
     room.sending?'Dein Zug wird übermittelt.':!on?'Warte, bis du wieder am Zug bist.':
     busy?'Suche einen passenden Zug …':
-    c?stones(c)+' markiert. Wähle „Neu auslegen“ oder ein + am Tisch.':
+    c?stones(c)+' markiert. '+(matchMedia('(pointer:coarse)').matches?'Ziehe zum Ziel oder tippe auf „Neu auslegen“ oder +.':'Umschalt + Enter legt neu aus. Mit + anlegen.'):
     tip?.type==='bag'?'Tipp · Zieh verdeckt aus dem Beutel.':
     tip?.type==='market'?'Tipp · Nimm '+Bay.label(tip.tile)+' vom Markt.':
     tip?.type==='pass'?'Kein Vorschlag gefunden. Du kannst passen.':
