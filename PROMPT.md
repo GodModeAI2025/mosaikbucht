@@ -16,6 +16,8 @@ Eine deckende Glasur mit Lichtsaum lässt die Ziffern auch auf dunklem Grund les
 
 ## Wiederholbare Prüfung
 
+Prüfe auch das Querformat mit der Safari-Leiste und dem Displayausschnitt auf beiden Seiten. Spielstand, Optionen und die Taste zum Verwerfen eines Entwurfs bleiben auf beiden Seiten sichtbar.
+
 Einen Stein markieren, neu auslegen und zurücknehmen. Eine Gruppe auf ein passendes Ziel ziehen. Die Partie bis zur Wertung spielen und die Zugfolge aufrufen.
 
 Mit eingerichteter Testumgebung laufen `npm test`, `npm run test:browser`, `npm run test:layout`. Die [Architektur](docs/ARCHITEKTUR.md) nennt die verwendeten Bausteine und die Grenzen der Prüfung.

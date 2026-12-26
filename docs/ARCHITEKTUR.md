@@ -33,6 +33,8 @@ Die Funktionen in `src/rules.js` und `src/table.js` sind unabhängig von der Obe
 
 ## Grafik und Steuerung · 26. Dezember 2026
 
+Spielstand, Optionen und die Taste zum Verwerfen eines Entwurfs bleiben auf beiden Seiten sichtbar. Safari grenzt die Breite direkt auf den sicheren Bereich ein. Bei der Prüfung im iPhone-Simulator blieben dadurch 734 von 852 CSS-Pixeln für die Seite. Die Größenregeln gehen von dieser nutzbaren Breite aus.
+
 Der bearbeitbare Entwurf und der bestätigte Spielstand bleiben getrennt. Die Vorschau benutzt die vorhandene Regelprüfung für Gruppen und Reihen. Die deckende Grundfarbe der Steine bleibt auch bei transparenten Lichtreflexen erhalten.
 
 Der Haken beim Ziehen bewertet das aktuelle Ziel. Der Entwurf darf vorübergehend unvollständig sein. Erst die Zugprüfung bewertet den gesamten Tisch.
